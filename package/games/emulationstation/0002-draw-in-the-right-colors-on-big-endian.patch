@@ -1,0 +1,93 @@
+From: Alsey Coleman Miller <alseycmiller@gmail.com>
+Subject: [PATCH] Draw in the right colors on big-endian
+
+Colors and pixels go to GL as bytes, R, G, B, A, but are built as 32-bit
+words shuffled for a little-endian host, so on big-endian (32-bit
+PowerPC) the bytes come out in the wrong order: a grey theme shows green
+and white text yellow.
+
+Renderer::convertColor byte-swaps a 0xRRGGBBAA color so a little-endian
+word holds R, G, B, A in memory; a big-endian word already does, so it
+returns the color unchanged there. ImageIO rearranged FreeImage's pixels
+into words that are RGBA only on little-endian; FreeImage keeps BGRA
+bytes on little-endian and RGBA on big-endian, so the loader now writes
+bytes, indexing FreeImage's with FI_RGBA_*, which name its order on both.
+---
+--- a/es-core/src/ImageIO.cpp
++++ b/es-core/src/ImageIO.cpp
+@@ -133,13 +133,17 @@
+ 					{
+ 						for (size_t y = 0; y < h; y++)
+ 						{
+-							const unsigned int* argb = (const unsigned int*)(bits + y * pitch);
+-							unsigned int* abgr = (unsigned int*)(tempData + y * w * 4);
++							// FreeImage keeps BGRA bytes on little-endian and RGBA
++							// on big-endian; FI_RGBA_* index them either way.
++							const unsigned char* src = bits + y * pitch;
++							unsigned char* rgba = tempData + y * w * 4;
+ 
+ 							for (size_t x = 0; x < w; x++)
+ 							{
+-								const unsigned int c = argb[x];
+-								abgr[x] = (c & 0xFF00FF00) | ((c & 0xFF) << 16) | ((c >> 16) & 0xFF);
++								rgba[x * 4 + 0] = src[x * 4 + FI_RGBA_RED];
++								rgba[x * 4 + 1] = src[x * 4 + FI_RGBA_GREEN];
++								rgba[x * 4 + 2] = src[x * 4 + FI_RGBA_BLUE];
++								rgba[x * 4 + 3] = src[x * 4 + FI_RGBA_ALPHA];
+ 							}
+ 						}
+ 					}
+@@ -148,13 +152,13 @@
+ 						for (size_t y = 0; y < h; y++)
+ 						{
+ 							const unsigned char* src = bits + y * pitch;
+-							unsigned int* abgr = (unsigned int*)(tempData + y * w * 4);
++							unsigned char* rgba = tempData + y * w * 4;
+ 							for (size_t x = 0; x < w; x++)
+ 							{
+-								const unsigned char r = src[x * 3 + 0];
+-								const unsigned char g = src[x * 3 + 1];
+-								const unsigned char b = src[x * 3 + 2];
+-								abgr[x] = (0xFF << 24) | (r << 16) | (g << 8) | b;
++								rgba[x * 4 + 0] = src[x * 3 + FI_RGBA_RED];
++								rgba[x * 4 + 1] = src[x * 3 + FI_RGBA_GREEN];
++								rgba[x * 4 + 2] = src[x * 3 + FI_RGBA_BLUE];
++								rgba[x * 4 + 3] = 0xFF;
+ 							}
+ 						}
+ 					}
+@@ -167,13 +171,16 @@
+ 						for (size_t y = 0; y < h; y++)
+ 						{
+ 							const unsigned char* src = bits + y * pitch;
+-							unsigned int* abgr = (unsigned int*)(tempData + y * w * 4);
++							unsigned char* rgba = tempData + y * w * 4;
+ 							for (size_t x = 0; x < w; x++)
+ 							{
+ 								const BYTE idx = src[x];
+ 								const RGBQUAD& color = palette[idx];
+ 								const BYTE alpha = (hasTransparency && transTable) ? transTable[idx] : 0xFF;
+-								abgr[x] = (alpha << 24) | (color.rgbBlue << 16) | (color.rgbGreen << 8) | color.rgbRed;
++								rgba[x * 4 + 0] = color.rgbRed;
++								rgba[x * 4 + 1] = color.rgbGreen;
++								rgba[x * 4 + 2] = color.rgbBlue;
++								rgba[x * 4 + 3] = alpha;
+ 							}
+ 						}
+ 					}
+--- a/es-core/src/renderers/Renderer.h
++++ b/es-core/src/renderers/Renderer.h
+@@ -180,7 +180,13 @@
+ 	Vector2i    physicalScreenToRotatedScreen(int x, int y);
+ 
+ 	// API specific
++	// Colors are 0xRRGGBBAA words; vertices and GL want the bytes R, G, B, A,
++	// which a big-endian word already holds in that order.
++#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
++	inline static unsigned int convertColor (const unsigned int _color) { return _color; }
++#else
+ 	inline static unsigned int convertColor (const unsigned int _color) { return ((_color & 0xFF000000) >> 24) | ((_color & 0x00FF0000) >> 8) | ((_color & 0x0000FF00) << 8) | ((_color & 0x000000FF) << 24); } 
++#endif
+ 	// convertColor
+ 
+ 	unsigned int getWindowFlags    ();
