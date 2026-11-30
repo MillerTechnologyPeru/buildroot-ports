@@ -1,0 +1,5 @@
+# From https://download.gnome.org/sources/gnome-keyring/51/gnome-keyring-51.1.sha256sum
+sha256  dfe7adc5876ef0670e7eba2907799bdbb8875ce58bb4208e1a52169bd16a47ca  gnome-keyring-51.1.tar.xz
+# Locally computed
+sha256  8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643  COPYING
+sha256  dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551  COPYING.LIB
