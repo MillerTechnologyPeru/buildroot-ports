@@ -62,6 +62,15 @@ else
 RETROARCH_CONF_OPTS += --disable-vulkan
 endif
 
+# Interface languages beyond English. msg_hash.c compiles every language's
+# strings into one object, and 32-bit PowerPC's position-independent code
+# reaches its address table through 16-bit offsets: the table outgrows
+# them and the assembler stops with "operand out of range". English alone
+# fits, so 32-bit PowerPC builds with English only.
+ifeq ($(BR2_powerpc),y)
+RETROARCH_CONF_OPTS += --disable-langextra
+endif
+
 # CROSS_COMPILE matters beyond the tool prefix: qb's configure only
 # refrains from adding host paths like -L/usr/lib64 (which the toolchain
 # wrapper rightly rejects) when it knows it is cross-compiling.
