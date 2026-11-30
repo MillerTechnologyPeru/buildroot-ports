@@ -1,0 +1,63 @@
+Subject: [PATCH] data: implement MD5 on big-endian
+
+HashFunction.cpp refused to build on big-endian machines. Its SHA
+functions already assemble their words byte by byte, so they are
+correct on any byte order; only MD5 read the message and wrote its
+length and digest as native words, where MD5 wants little-endian.
+
+Write the length and digest bytewise, and on big-endian swap the
+message words to their little-endian values before the rounds.
+MD5, SHA-1, SHA-256 and SHA-512 match OpenSSL on x86_64 and on
+32-bit PowerPC.
+
+---
+--- a/src/modules/data/HashFunction.cpp
++++ b/src/modules/data/HashFunction.cpp
+@@ -20,10 +20,9 @@
+ 
+ #include "HashFunction.h"
+ 
+-// FIXME: Probably trivial by having tole and tobe functions, which can be ifdeffed to being identity functions
+-#ifdef LOVE_BIG_ENDIAN
+-#	error Hashing not yet implemented for big endian
+-#endif
++// The SHA functions assemble their words byte by byte, so they hold on any
++// byte order. MD5 reads its message as little-endian words, which it
++// converts explicitly on big-endian machines.
+ 
+ namespace love
+ {
+@@ -94,9 +93,16 @@
+ 		memset(((uint8*)padded) + length, 0, paddedLength - length);
+ 		*(((uint8*)padded) + length) = 0x80; // append bit
+ 
+-		// Append length in bits
++		// Append length in bits, little-endian
+ 		uint64 bit_length = length * 8;
+-		memcpy(((uint8*)padded) + paddedLength - 8, &bit_length, 8);
++		for (int i = 0; i < 8; ++i)
++			*(((uint8*)padded) + (paddedLength - 8 + i)) = (bit_length >> (i * 8)) & 0xFF;
++
++#ifdef LOVE_BIG_ENDIAN
++		// MD5 reads the message as little-endian words.
++		for (uint64 i = 0; i < paddedLength/4; ++i)
++			padded[i] = __builtin_bswap32(padded[i]);
++#endif
+ 
+ 		// Process chunks
+ 		for (uint64 i = 0; i < paddedLength/4; i += 16)
+@@ -148,10 +154,10 @@
+ 
+ 		delete[] padded;
+ 
+-		memcpy(&output.data[ 0], &a0, 4);
+-		memcpy(&output.data[ 4], &b0, 4);
+-		memcpy(&output.data[ 8], &c0, 4);
+-		memcpy(&output.data[12], &d0, 4);
++		// The digest is the four words, little-endian.
++		const uint32 digest[4] = {a0, b0, c0, d0};
++		for (int i = 0; i < 16; ++i)
++			output.data[i] = (digest[i / 4] >> ((i % 4) * 8)) & 0xFF;
+ 		output.size = 16;
+ 	}
+ } md5;
