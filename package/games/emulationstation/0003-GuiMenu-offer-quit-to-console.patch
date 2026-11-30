@@ -1,0 +1,38 @@
+From: Alsey Coleman Miller <alseycmiller@gmail.com>
+Subject: [PATCH] GuiMenu: offer quit to console
+
+QUIT EMULATIONSTATION is only offered on Windows. Elsewhere the quit
+menu can restart the frontend or the machine, but there is no way back
+to a console short of a shell from another machine.
+
+Add QUIT TO CONSOLE outside Windows. A plain quit already means
+"restart me" to the session that runs the frontend (the restart entry,
+settings that need a restart and Moonlight all exit that way), so this
+entry leaves /tmp/console.please first, which tells the session to stop
+restarting it.
+---
+--- a/es-app/src/guis/GuiMenu.cpp
++++ b/es-app/src/guis/GuiMenu.cpp
+@@ -5778,6 +5778,22 @@
+ 			_("NO"), nullptr));
+ 	}, "iconRestart");
+ 
++#ifndef WIN32
++	// The session restarts EmulationStation whenever it exits, as a quit
++	// also means "restart" elsewhere (settings that need one, Moonlight);
++	// this marker asks it to stop instead and leave a console.
++	s->addEntry(_("QUIT TO CONSOLE"), false, [window] {
++		window->pushGui(new GuiMsgBox(window, _("REALLY QUIT TO CONSOLE?"),
++			_("YES"), [] {
++				FILE* marker = fopen("/tmp/console.please", "w");
++				if (marker != nullptr)
++					fclose(marker);
++				Utils::Platform::quitES(Utils::Platform::QuitMode::QUIT);
++			},
++			_("NO"), nullptr));
++	}, "iconQuit");
++#endif
++
+ 	s->addEntry(_("RESTART SYSTEM"), false, [window] {
+ 		window->pushGui(new GuiMsgBox(window, _("REALLY RESTART?"), 
+ 			_("YES"), [] { Utils::Platform::quitES(Utils::Platform::QuitMode::REBOOT); },
