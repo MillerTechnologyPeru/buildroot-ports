@@ -1,0 +1,22 @@
+config BR2_PACKAGE_GNOME_KEYRING
+	bool "gnome-keyring"
+	depends on BR2_USE_WCHAR # libglib2, gcr3
+	depends on BR2_TOOLCHAIN_HAS_THREADS # libglib2, gcr3
+	depends on BR2_USE_MMU # libglib2, gcr3
+	depends on !BR2_STATIC_LIBS # gcr3
+	select BR2_PACKAGE_LIBGLIB2
+	select BR2_PACKAGE_GCR3
+	select BR2_PACKAGE_LIBGCRYPT
+	select BR2_PACKAGE_P11_KIT
+	select BR2_PACKAGE_DBUS # runtime: the secrets service is on the session bus
+	help
+	  GNOME Keyring: a per-user daemon that keeps passwords, keys
+	  and certificates, and serves them to applications through the
+	  freedesktop.org Secret Service (libsecret) and PKCS#11.
+
+	  Starts with the graphical session on tty1, with a session bus
+	  of its own where the session has none, and unlocks the login
+	  keyring with an empty password, since the images log in
+	  without one.
+
+	  https://gitlab.gnome.org/GNOME/gnome-keyring
