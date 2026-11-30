@@ -1,0 +1,4 @@
+# From https://download.gnome.org/sources/gcr/3.41/gcr-3.41.2.sha256sum
+sha256  bad10f3c553a0e1854649ab59c5b2434da22ca1a54ae6138f1f53961567e1ab7  gcr-3.41.2.tar.xz
+# Locally computed
+sha256  94b03f1a60a7fd5007149530626a895a6ef5a8b9342abfd56860c5f3956f5d23  COPYING
