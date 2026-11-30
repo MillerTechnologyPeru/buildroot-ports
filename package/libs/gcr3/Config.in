@@ -1,0 +1,16 @@
+config BR2_PACKAGE_GCR3
+	bool "gcr3"
+	depends on BR2_USE_WCHAR # libglib2
+	depends on BR2_TOOLCHAIN_HAS_THREADS # libglib2
+	depends on BR2_USE_MMU # libglib2
+	depends on !BR2_STATIC_LIBS
+	select BR2_PACKAGE_LIBGLIB2
+	select BR2_PACKAGE_P11_KIT
+	select BR2_PACKAGE_LIBGCRYPT
+	help
+	  GCR 3: the gck-1 PKCS#11 wrapper and gcr-base-3 certificate
+	  and key libraries, which GNOME Keyring still builds against.
+	  With GTK 3 it also installs gcr-prompter, the dialog the
+	  keyring daemon asks for passwords through.
+
+	  https://gitlab.gnome.org/GNOME/gcr
