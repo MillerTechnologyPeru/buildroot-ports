@@ -1,0 +1,34 @@
+From: Swift Linux <noreply@localhost>
+Subject: [PATCH] backend/output: build without wlroots' X11 backend
+
+wlroots installs wlr/backend/x11.h only when it is built with its X11
+backend, so builds against a wlroots without one (WLR_HAS_X11_BACKEND 0)
+stopped at the include. Without that backend no output is an X11 window:
+tell the two checks so.
+---
+--- a/src/backend/output.c	2026-11-30 22:35:43.661589414 -0500
++++ b/src/backend/output.c	2026-11-30 22:35:59.173589045 -0500
+@@ -32,12 +32,23 @@
+ #include <wayland-util.h>
+ #define WLR_USE_UNSTABLE
+ #include <wlr/backend/wayland.h>
++#include <wlr/config.h>
++#if WLR_HAS_X11_BACKEND
+ #include <wlr/backend/x11.h>
++#endif
+ #include <wlr/render/allocator.h>
+ #include <wlr/types/wlr_output.h>
+ #include <wlr/types/wlr_scene.h>
+ #undef WLR_USE_UNSTABLE
+ 
++#if !WLR_HAS_X11_BACKEND
++/** Without wlroots' X11 backend, no output is an X11 window. */
++static inline bool wlr_output_is_x11(__attribute__((unused)) struct wlr_output *wlr_output_ptr)
++{
++    return false;
++}
++#endif
++
+ /* == Declarations ========================================================= */
+ 
+ /** Handle for a compositor output device. */
