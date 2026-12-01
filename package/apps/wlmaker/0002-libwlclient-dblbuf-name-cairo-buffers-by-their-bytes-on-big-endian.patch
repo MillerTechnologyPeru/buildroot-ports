@@ -1,0 +1,23 @@
+From: Swift Linux <noreply@localhost>
+Subject: [PATCH] libwlclient/dblbuf: name cairo buffers by their bytes on big-endian
+
+The dock apps draw with cairo into wl_shm buffers. Cairo's ARGB32 is a
+native-endian 32-bit word, while wl_shm formats name the bytes in memory:
+on big-endian machines those buffers are BGRA8888, not ARGB8888.
+---
+--- a/apps/libwlclient/dblbuf.c	2026-11-30 22:32:43.521593708 -0500
++++ b/apps/libwlclient/dblbuf.c	2026-11-30 22:32:43.533593707 -0500
+@@ -300,7 +300,13 @@
+         width,
+         height,
+         width * sizeof(uint32_t),
++        // CAIRO ARGB32 is a native-endian 32-bit word. wl_shm formats name
++        // bytes in memory, so on big-endian it is BGRA8888.
++#if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
++        WL_SHM_FORMAT_BGRA8888);
++#else
+         WL_SHM_FORMAT_ARGB8888);
++#endif
+     if (NULL == buffer_ptr->wl_buffer_ptr) {
+         bs_log(BS_ERROR, "Failed wl_shm_pool_create_buffer(%p, %zu, %u, %u, "
+                "%zu, WL_SHM_FORMAT_ARGB8888)",
