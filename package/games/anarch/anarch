@@ -1,0 +1,5 @@
+#!/bin/sh
+# Run Anarch from the user's data directory, where it keeps anarch.sav.
+dir="${XDG_DATA_HOME:-$HOME/.local/share}/anarch"
+mkdir -p "$dir" && cd "$dir" || exit 1
+exec /usr/lib/anarch/anarch "$@"
