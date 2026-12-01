@@ -1,0 +1,6 @@
+#!/bin/sh
+# Run ClassiCube from the user's data directory, where it keeps its
+# options, worlds, screenshots and the texture and sound packs it downloads.
+dir="${XDG_DATA_HOME:-$HOME/.local/share}/ClassiCube"
+mkdir -p "$dir" && cd "$dir" || exit 1
+exec /usr/lib/classicube/ClassiCube "$@"
