@@ -1,0 +1,29 @@
+config BR2_PACKAGE_WLMAKER
+	bool "wlmaker"
+	depends on !BR2_STATIC_LIBS # wlroots
+	depends on BR2_TOOLCHAIN_HAS_THREADS # wlroots
+	depends on BR2_PACKAGE_HAS_LIBEGL # wlroots
+	depends on BR2_PACKAGE_HAS_LIBGLES # wlroots
+	depends on BR2_PACKAGE_HAS_LIBGBM # wlroots
+	depends on BR2_PACKAGE_HAS_UDEV # wlroots
+	depends on BR2_USE_MMU # fork()
+	select BR2_PACKAGE_WLROOTS
+	# wlmaker builds its X11 support whenever it finds Xwayland, and
+	# that support calls wlroots' Xwayland API.
+	select BR2_PACKAGE_WLROOTS_XWAYLAND if BR2_PACKAGE_XWAYLAND
+	select BR2_PACKAGE_CAIRO
+	select BR2_PACKAGE_CAIRO_PNG # dock and theme icons
+	select BR2_PACKAGE_LIBXKBCOMMON
+	select BR2_PACKAGE_LIBXCB
+	select BR2_PACKAGE_LIBXDG_BASEDIR
+	select BR2_PACKAGE_WAYLAND
+	select BR2_PACKAGE_WAYLAND_PROTOCOLS
+	select BR2_PACKAGE_XKEYBOARD_CONFIG # runtime
+	help
+	  Wayland Maker: a Wayland compositor in the style of Window
+	  Maker, with its dock, clip, root menu and themes.
+
+	  Its default configuration starts foot as the terminal, so
+	  select the foot package as well.
+
+	  https://phkaeser.github.io/wlmaker/
