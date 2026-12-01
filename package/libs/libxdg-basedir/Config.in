@@ -1,0 +1,7 @@
+config BR2_PACKAGE_LIBXDG_BASEDIR
+	bool "libxdg-basedir"
+	help
+	  An implementation of the XDG Base Directory specification:
+	  where to look for configuration, data and cache files.
+
+	  https://github.com/devnev/libxdg-basedir
