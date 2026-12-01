@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=The Powder Toy
+Comment=Physics sandbox game
+Exec=powder
+Icon=powder
+Type=Application
+Categories=Game;Simulation;
+Terminal=false
+MimeType=x-scheme-handler/ptsave;
