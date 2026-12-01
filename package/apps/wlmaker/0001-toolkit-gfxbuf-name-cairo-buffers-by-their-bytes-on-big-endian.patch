@@ -1,0 +1,25 @@
+From: Swift Linux <noreply@localhost>
+Subject: [PATCH] toolkit/gfxbuf: name cairo buffers by their bytes on big-endian
+
+Cairo's ARGB32 is a native-endian 32-bit word, while DRM fourccs name the
+bytes in memory. On big-endian machines the buffers wlmaker draws its
+decorations, dock and menus into are BGRA8888, and declaring them
+ARGB8888 shows them with their channels reversed.
+---
+--- a/src/toolkit/gfxbuf.c	2026-11-30 22:32:43.521593708 -0500
++++ b/src/toolkit/gfxbuf.c	2026-11-30 22:32:43.533593707 -0500
+@@ -180,7 +180,13 @@
+     wlmaker_gfxbuf_t *gfxbuf_ptr = wlmaker_gfxbuf_from_wlr_buffer(
+         wlr_buffer_ptr);
+     *data_ptr_ptr = gfxbuf_ptr->gfxbuf_ptr->data_ptr;
+-    *format_ptr = DRM_FORMAT_ARGB8888;  // Equivalent to CAIRO ARGB32.
++    // CAIRO ARGB32 is a native-endian 32-bit word. DRM formats name bytes in
++    // memory, so on big-endian it is BGRA8888, not ARGB8888.
++#if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
++    *format_ptr = DRM_FORMAT_BGRA8888;
++#else
++    *format_ptr = DRM_FORMAT_ARGB8888;
++#endif
+     *stride_ptr =gfxbuf_ptr->gfxbuf_ptr->pixels_per_line * sizeof(uint32_t);
+     return true;
+ }
