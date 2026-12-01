@@ -1,0 +1,29 @@
+config BR2_PACKAGE_ARMAGETRONAD
+	bool "armagetronad"
+	depends on BR2_INSTALL_LIBSTDCPP
+	depends on BR2_PACKAGE_HAS_LIBGL
+	depends on BR2_PACKAGE_XORG7 # SDL 1.2's X11 video
+	depends on BR2_USE_WCHAR # libxml2
+	select BR2_PACKAGE_SDL
+	select BR2_PACKAGE_SDL_X11
+	select BR2_PACKAGE_SDL_IMAGE
+	select BR2_PACKAGE_SDL_IMAGE_PNG
+	select BR2_PACKAGE_SDL_IMAGE_JPEG
+	select BR2_PACKAGE_LIBGLU
+	select BR2_PACKAGE_LIBXML2
+	select BR2_PACKAGE_LIBPNG
+	select BR2_PACKAGE_LIBCURL # libxml2 has no HTTP client
+	help
+	  Armagetron Advanced, a multiplayer 3D light-cycle game: ride
+	  a cycle that leaves a wall behind it, and make the others crash
+	  into yours. Plays against AI opponents and on internet servers.
+
+	  The 0.2.9 releases are written for SDL 1.2 with desktop OpenGL,
+	  so under Wayland the game runs through Xwayland. Internet
+	  server browsing goes through libcurl.
+
+	  http://www.armagetronad.org/
+
+comment "armagetronad needs a toolchain w/ C++, wchar, an OpenGL provider and X.org"
+	depends on !BR2_INSTALL_LIBSTDCPP || !BR2_USE_WCHAR \
+		|| !BR2_PACKAGE_HAS_LIBGL || !BR2_PACKAGE_XORG7
