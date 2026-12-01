@@ -1,0 +1,38 @@
+################################################################################
+#
+# wlmaker
+#
+################################################################################
+
+WLMAKER_VERSION = 0.8.1
+# The release tarball, unlike the tag's archive, carries the submodules
+# wlmaker builds in tree: libbase and inih.
+WLMAKER_SITE = https://github.com/phkaeser/wlmaker/releases/download/v$(WLMAKER_VERSION)
+WLMAKER_LICENSE = Apache-2.0
+WLMAKER_LICENSE_FILES = LICENSE
+WLMAKER_DEPENDENCIES = \
+	host-bison host-flex host-pkgconf host-wayland \
+	cairo libxcb libxdg-basedir libxkbcommon wayland wayland-protocols wlroots
+
+# config_OPTIM off would append -O0 after Buildroot's flags, and
+# config_DEBUG adds -ggdb and wlmaker's debug-only checks. Doxygen, when the
+# build machine has it, would build the manual too.
+WLMAKER_CONF_OPTS = \
+	-DBUILD_TESTING=OFF \
+	-Dconfig_DEBUG=OFF \
+	-Dconfig_OPTIM=ON \
+	-DCMAKE_DISABLE_FIND_PACKAGE_Doxygen=TRUE
+
+ifeq ($(BR2_PACKAGE_XWAYLAND),y)
+WLMAKER_DEPENDENCIES += xwayland
+endif
+
+ifeq ($(BR2_PACKAGE_LIBINPUT),y)
+WLMAKER_DEPENDENCIES += libinput
+endif
+
+ifeq ($(BR2_PACKAGE_LIBBACKTRACE),y)
+WLMAKER_DEPENDENCIES += libbacktrace
+endif
+
+$(eval $(cmake-package))
