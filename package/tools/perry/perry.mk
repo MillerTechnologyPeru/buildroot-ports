@@ -4,10 +4,10 @@
 #
 ################################################################################
 
-# Upstream has no releases; this commit is master's, with JavaScriptCore's
-# provider over WPE WebKit's, its pixels' bytes kept in order on PowerPC,
-# its Foundation building on armv7, and Carbon moving into Swift.
-PERRY_VERSION = 906090799bdc267b69c19212fa4adb892ae169a9
+# Upstream has no releases; this commit is master's, with the instruction
+# cache flushed after code is written on PowerPC (which a G4 needs to run
+# its stubs), GLU, and Mac OS X 10.5's TextEdit and Chess running.
+PERRY_VERSION = 7f406c58c1c2cedfa6a58f041a96604b431ba82d
 PERRY_SITE = $(call github,MillerTechnologyPeru,Perry,$(PERRY_VERSION))
 PERRY_LICENSE = MIT
 PERRY_LICENSE_FILES = LICENSE
