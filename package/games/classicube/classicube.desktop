@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=ClassiCube
+Comment=Sandbox building-block game
+Exec=classicube
+Icon=classicube
+Type=Application
+Categories=Game;ActionGame;
+Terminal=false
+MimeType=x-scheme-handler/mc;
