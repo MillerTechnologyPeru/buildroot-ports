@@ -1,0 +1,19 @@
+From: Swift Linux <noreply@localhost>
+Subject: [PATCH] SDL: play native-endian 16-bit samples
+
+The mixer writes the sound buffer as native int16_t values, but the
+audio device was opened as AUDIO_S16, which SDL defines as little-endian.
+On big-endian machines every sample reached the speakers byte-swapped,
+as noise. AUDIO_S16SYS is the machine's own byte order.
+---
+--- a/main_sdl.c	2026-12-01 01:38:50.497327565 -0500
++++ b/main_sdl.c	2026-12-01 01:38:50.501327565 -0500
+@@ -483,7 +483,7 @@
+   SDL_memset(&audioSpec, 0, sizeof(audioSpec));
+   audioSpec.callback = audioFillCallback;
+   audioSpec.freq = 8000;
+-  audioSpec.format = AUDIO_S16;
++  audioSpec.format = AUDIO_S16SYS;
+   audioSpec.channels = 1;
+ #ifdef __EMSCRIPTEN__
+   audioSpec.samples = 1024;
