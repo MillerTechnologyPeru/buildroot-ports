@@ -1,0 +1,16 @@
+config BR2_PACKAGE_NVSETENV
+	bool "nvsetenv"
+	depends on BR2_powerpc
+	help
+	  Read and set Open Firmware's variables in a PowerMac's NVRAM
+	  from Linux, such as the startup disk:
+
+	    nvsetenv boot-device 'hd:4,\\:tbxi'
+
+	  Debian's PowerMac nvsetenv, from pmac-utils, with its NewWorld
+	  support (G3 and later): it rewrites the variable in the "common"
+	  partition through /dev/nvram (CONFIG_NVRAM) and commits it to the
+	  flash. It replaces powerpc-utils' nvsetenv, a wrapper around IBM's
+	  nvram for their firmware.
+
+	  https://tracker.debian.org/pkg/pmac-utils
