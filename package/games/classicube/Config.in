@@ -1,0 +1,25 @@
+config BR2_PACKAGE_CLASSICUBE
+	bool "classicube"
+	depends on BR2_TOOLCHAIN_HAS_THREADS # sdl3
+	depends on !BR2_STATIC_LIBS # sdl3, dlopen
+	depends on BR2_PACKAGE_HAS_LIBGL
+	select BR2_PACKAGE_SDL3
+	select BR2_PACKAGE_SDL3_OPENGL
+	help
+	  ClassiCube, a block-building sandbox game compatible with the
+	  Minecraft Classic multiplayer protocol, written from scratch in
+	  C. It runs single-player worlds and connects to ClassiCube
+	  servers.
+
+	  Built on SDL3 (Wayland or X11) with fixed-function desktop
+	  OpenGL. The default texture and sound packs are not part of the
+	  source: the launcher offers to download them from
+	  classicube.net on first start. Sound plays through OpenAL when
+	  libopenal is installed (the openal package).
+
+	  https://www.classicube.net/
+	  https://github.com/ClassiCube/ClassiCube
+
+comment "classicube needs a toolchain w/ threads, dynamic library, and an OpenGL provider"
+	depends on !BR2_TOOLCHAIN_HAS_THREADS || BR2_STATIC_LIBS \
+		|| !BR2_PACKAGE_HAS_LIBGL
