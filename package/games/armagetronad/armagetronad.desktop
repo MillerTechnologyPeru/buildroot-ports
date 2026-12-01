@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Armagetron Advanced
+Comment=3D light cycle game
+Exec=armagetronad
+Icon=armagetronad
+Type=Application
+Categories=Game;ActionGame;
+Terminal=false
