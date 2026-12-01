@@ -4,10 +4,10 @@
 #
 ################################################################################
 
-# Upstream has no releases; this commit is master's, with the instruction
-# cache flushed after code is written on PowerPC (which a G4 needs to run
-# its stubs), GLU, and Mac OS X 10.5's TextEdit and Chess running.
-PERRY_VERSION = 7f406c58c1c2cedfa6a58f041a96604b431ba82d
+# Upstream has no releases; this commit is master's, with IOSurface,
+# NSURLHandle, notifications' actions and replies, and what NetNewsWire 3
+# asks of AppKit and WebKit.
+PERRY_VERSION = bbbaf4dc5e73c3545f540a34546a1867d09c2e96
 PERRY_SITE = $(call github,MillerTechnologyPeru,Perry,$(PERRY_VERSION))
 PERRY_LICENSE = MIT
 PERRY_LICENSE_FILES = LICENSE
@@ -103,7 +103,8 @@ PERRY_PRODUCTS = \
 	PerryNetwork PerryUserNotifications PerryGameKit PerryGameController \
 	PerryMediaPlayer PerryCoreLocation PerryCoreBluetooth PerryCoreWLAN \
 	PerryMapKit PerryMapKitAppKit PerryCloudKit PerryStoreKit \
-	PerryLocalAuthentication PerryCoreSpotlight PerryIntents Perrysteam_api
+	PerryLocalAuthentication PerryCoreSpotlight PerryIntents Perrysteam_api \
+	PerryIOSurface
 PERRY_TARGET_CFLAGS = -freg-struct-return -msse2 -mfpmath=sse
 PERRY_ARCH_CFLAGS = -march=i686 -msse2 -mfpmath=sse
 PERRY_EXTRA_LIBRARIES = \
@@ -158,7 +159,7 @@ PERRY_PRODUCTS = \
 	PerryCoreGraphics PerryQuartzCore PerryAppKit PerryMapKitAppKit \
 	PerryIOKit Perrysteam_api PerryOpenGL PerryOpenCL PerryLowHeap \
 	PerrySecurity PerryCoreData PerryUIKit PerryMetal PerryModelIO \
-	PerryWebExtension
+	PerryWebExtension PerryIOSurface
 ifeq ($(BR2_PACKAGE_WPEWEBKIT),y)
 PERRY_PRODUCTS += PerryJavaScriptCore
 PERRY_DEPENDENCIES += wpewebkit
