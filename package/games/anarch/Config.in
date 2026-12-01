@@ -1,0 +1,14 @@
+config BR2_PACKAGE_ANARCH
+	bool "anarch"
+	depends on !BR2_STATIC_LIBS # sdl2
+	select BR2_PACKAGE_SDL2
+	help
+	  Anarch, drummyfish's small suckless first-person shooter in
+	  the style of Doom: ten levels, software-rendered by a
+	  raycaster, written in plain C with every asset compiled in.
+	  Released into the public domain (CC0).
+
+	  https://drummyfish.gitlab.io/anarch/
+
+comment "anarch needs a toolchain w/ dynamic library"
+	depends on BR2_STATIC_LIBS
