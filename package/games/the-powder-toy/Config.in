@@ -1,0 +1,28 @@
+config BR2_PACKAGE_THE_POWDER_TOY
+	bool "the-powder-toy"
+	depends on BR2_INSTALL_LIBSTDCPP # C++20
+	depends on BR2_TOOLCHAIN_GCC_AT_LEAST_10 # C++20
+	depends on BR2_TOOLCHAIN_HAS_THREADS # sdl2
+	depends on !BR2_STATIC_LIBS # sdl2
+	select BR2_PACKAGE_SDL2
+	select BR2_PACKAGE_LIBPNG
+	select BR2_PACKAGE_BZIP2
+	select BR2_PACKAGE_JSONCPP
+	select BR2_PACKAGE_FFTW
+	select BR2_PACKAGE_FFTW_SINGLE
+	help
+	  The Powder Toy, a falling-sand physics sandbox that simulates
+	  air pressure and velocity, heat, gravity and a great many
+	  materials and their reactions.
+
+	  The online save browser needs libcurl; with it the game reaches
+	  powdertoy.co.uk over HTTPS. Lua scripting is left out: the game
+	  supports Lua 5.1, 5.2 and LuaJIT only, and the images carry Lua
+	  5.4, which Buildroot's LuaJIT cannot be installed beside.
+
+	  https://powdertoy.co.uk/
+	  https://github.com/The-Powder-Toy/The-Powder-Toy
+
+comment "the-powder-toy needs a toolchain w/ C++20, threads, dynamic library"
+	depends on !BR2_INSTALL_LIBSTDCPP || !BR2_TOOLCHAIN_GCC_AT_LEAST_10 \
+		|| !BR2_TOOLCHAIN_HAS_THREADS || BR2_STATIC_LIBS
