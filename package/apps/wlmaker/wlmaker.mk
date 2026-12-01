@@ -14,6 +14,9 @@ WLMAKER_DEPENDENCIES = \
 	host-bison host-flex host-pkgconf host-wayland \
 	cairo libxcb libxdg-basedir libxkbcommon wayland wayland-protocols wlroots
 
+# Its CMakeLists.txt refuses to configure in the source directory.
+WLMAKER_SUPPORTS_IN_SOURCE_BUILD = NO
+
 # config_OPTIM off would append -O0 after Buildroot's flags, and
 # config_DEBUG adds -ggdb and wlmaker's debug-only checks. Doxygen, when the
 # build machine has it, would build the manual too.
