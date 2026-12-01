@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Anarch
+Comment=Suckless first-person shooter
+Exec=anarch
+Icon=anarch
+Type=Application
+Categories=Game;ActionGame;
+Terminal=false
