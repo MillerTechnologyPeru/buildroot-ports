@@ -29,6 +29,14 @@ config BR2_PACKAGE_SILICA_COREGRAPHICS
 	  CGPath, CGImage and the rest), drawn by Silica with cairo, for
 	  C programs and code ported from Apple's platforms.
 
+config BR2_PACKAGE_SILICA_COREGRAPHICS_DEMO
+	bool "coregraphics-demo"
+	depends on BR2_PACKAGE_SILICA_COREGRAPHICS
+	help
+	  coregraphics-demo, a C program that draws a picture with
+	  libCoreGraphics and writes it as a PPM image: the same source
+	  that builds against Apple's CoreGraphics on macOS.
+
 endif
 
 comment "silica needs the Swift runtime (the buildroot-swift external)"
