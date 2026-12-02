@@ -30,6 +30,21 @@ SILICA_CONF_OPTS = \
 # /usr/include/CoreGraphics.
 ifeq ($(BR2_PACKAGE_SILICA_COREGRAPHICS),y)
 SILICA_CONF_OPTS += -DSILICA_BUILD_COREGRAPHICS=ON
+
+# The headers' module map, which the project installs beside them, is moved
+# out of the include path: there every Swift build would find a module named
+# CoreGraphics, and `#if canImport(CoreGraphics)`, which Swift code (Cacao's,
+# Perry's) takes to mean Apple's, would be true. Swift code that wants the C
+# API names the map with -Xcc -fmodule-map-file.
+define SILICA_MOVE_COREGRAPHICS_MODULE_MAP
+	mkdir -p $(STAGING_DIR)/usr/share/silica
+	sed 's|umbrella header "CoreGraphics.h"|umbrella header "../../include/CoreGraphics/CoreGraphics.h"|' \
+		$(STAGING_DIR)/usr/include/CoreGraphics/module.modulemap \
+		> $(STAGING_DIR)/usr/share/silica/CoreGraphics.modulemap
+	rm -f $(STAGING_DIR)/usr/include/CoreGraphics/module.modulemap
+endef
+SILICA_POST_INSTALL_STAGING_HOOKS += SILICA_MOVE_COREGRAPHICS_MODULE_MAP
+
 define SILICA_INSTALL_COREGRAPHICS
 	$(INSTALL) -D -m 0755 $(STAGING_DIR)/usr/lib/libCoreGraphics.so \
 		$(TARGET_DIR)/usr/lib/libCoreGraphics.so
