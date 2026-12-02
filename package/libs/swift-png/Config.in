@@ -1,0 +1,12 @@
+config BR2_PACKAGE_SWIFT_PNG
+	bool "swift-png"
+	depends on BR2_PACKAGE_SWIFT
+	select BR2_PACKAGE_SWIFT_ZLIB
+	help
+	  PNG decoding and encoding in Swift (the PNG module), over
+	  swift-zlib.
+
+	  https://github.com/PureSwift/swift-png
+
+comment "swift-png needs the Swift runtime (the buildroot-swift external)"
+	depends on !BR2_PACKAGE_SWIFT
