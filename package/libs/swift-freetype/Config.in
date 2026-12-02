@@ -1,0 +1,13 @@
+config BR2_PACKAGE_SWIFT_FREETYPE
+	bool "swift-freetype"
+	depends on BR2_PACKAGE_SWIFT
+	select BR2_PACKAGE_SWIFT_FOUNDATION
+	select BR2_PACKAGE_FREETYPE
+	help
+	  FreeType in Swift (the FreeTypeSwift module): faces, glyphs,
+	  outlines and character maps.
+
+	  https://github.com/PureSwift/swift-freetype
+
+comment "swift-freetype needs the Swift runtime (the buildroot-swift external)"
+	depends on !BR2_PACKAGE_SWIFT
