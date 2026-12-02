@@ -1,0 +1,6 @@
+config BR2_PACKAGE_BOX3D
+	bool "box3d"
+	help
+	  Box3D, the 3D rigid-body physics engine from Box2D's author, in C.
+
+	  https://github.com/erincatto/box3d
