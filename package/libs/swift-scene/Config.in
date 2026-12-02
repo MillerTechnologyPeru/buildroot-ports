@@ -1,0 +1,33 @@
+config BR2_PACKAGE_SWIFT_SCENE
+	bool "swift-scene"
+	depends on BR2_PACKAGE_SWIFT
+	depends on !BR2_STATIC_LIBS # sdl3
+	depends on BR2_TOOLCHAIN_HAS_THREADS # sdl3
+	select BR2_PACKAGE_SWIFT_FOUNDATION
+	select BR2_PACKAGE_SWIFT_PNG
+	select BR2_PACKAGE_SWIFT_JPEG
+	select BR2_PACKAGE_SWIFT_BINARY_PARSING
+	select BR2_PACKAGE_SWIFT_SDL
+	select BR2_PACKAGE_BOX3D
+	select BR2_PACKAGE_SWIFT_ARGUMENT_PARSER
+	help
+	  3D scenes in Swift: a scene graph, materials, cameras and
+	  lights (SceneCore, SceneGraph), formats from 3DMF and OBJ to
+	  glTF, Collada, SCN and USD (SceneFormats, SceneUSD, USDKit),
+	  physics over Box3D (ScenePhysics) and rendering over SDL3
+	  (SceneSDL).
+
+	  https://github.com/PureSwift/swift-scene
+
+if BR2_PACKAGE_SWIFT_SCENE
+
+config BR2_PACKAGE_SWIFT_SCENE_TOOLS
+	bool "scene-convert and scene-viewer"
+	help
+	  scene-convert, which converts scenes between formats, and
+	  scene-viewer, which shows one in a window.
+
+endif
+
+comment "swift-scene needs the Swift runtime (the buildroot-swift external)"
+	depends on !BR2_PACKAGE_SWIFT
