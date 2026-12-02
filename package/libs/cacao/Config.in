@@ -31,6 +31,7 @@ if BR2_PACKAGE_CACAO
 
 config BR2_PACKAGE_CACAO_DEMO
 	bool "install the demo app"
+	select BR2_PACKAGE_SWIFT_ARGUMENT_PARSER
 	help
 	  Install CacaoDemo, a catalog app that exercises Cacao's
 	  controls, lists, shapes, effects, animations and gestures.
