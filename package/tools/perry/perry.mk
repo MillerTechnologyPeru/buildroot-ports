@@ -4,10 +4,9 @@
 #
 ################################################################################
 
-# Upstream has no releases; this commit is master's, with IOSurface,
-# NSURLHandle, notifications' actions and replies, and what NetNewsWire 3
-# asks of AppKit and WebKit.
-PERRY_VERSION = bbbaf4dc5e73c3545f540a34546a1867d09c2e96
+# Upstream has no releases; this commit is master's, which builds against
+# the system image's Swift libraries (PERRY_SYSTEM_PACKAGES).
+PERRY_VERSION = 6ed4adebb5872d1aa7c55e3d5d2be256a54ff0dc
 PERRY_SITE = $(call github,MillerTechnologyPeru,Perry,$(PERRY_VERSION))
 PERRY_LICENSE = MIT
 PERRY_LICENSE_FILES = LICENSE
@@ -15,6 +14,21 @@ PERRY_DEPENDENCIES = \
 	host-cmake host-ninja host-pkgconf swift swift-foundation \
 	sdl3 cairo fontconfig freetype libxml2 libpng jpeg giflib webp libheif \
 	zlib bzip2 xz lz4 brotli expat sqlite dbus
+
+# The Swift packages the providers use, as the shared libraries their
+# packages install, which the providers link rather than each compiling its
+# own copy in (PERRY_SYSTEM_PACKAGES in Package.swift). swift-syntax, for
+# Perry's macros, and box2d, which one provider compiles in, stay SwiftPM's.
+PERRY_DEPENDENCIES += \
+	swift-http-types swift-socket swift-dbus swift-hardware swift-sdl \
+	swift-fontconfig swift-cairo silica swift-graphite cacao swift-webkit \
+	swift-coremodel swift-coremodel-sqlite swift-scene
+
+# Security's provider, over swift-crypto and swift-certificates, whose
+# BoringSSL builds for little-endian machines only.
+ifeq ($(BR2_ENDIAN),"LITTLE")
+PERRY_DEPENDENCIES += swift-crypto swift-certificates
+endif
 
 # The providers, built by SwiftPM, for what each architecture's programs
 # call. No Swift: Darwin's Swift runtime and the frameworks in Perry's
@@ -205,11 +219,15 @@ PERRY_PRE_BUILD_HOOKS += PERRY_WRITE_DESTINATION
 # SwiftPM reads .pc files itself rather than running pkg-config, so it is
 # pointed at the staging tree's: left to its own search it found the host's
 # libxml-2.0.pc, and linked the build machine's libxml2.
+#
+# The installed Swift modules over cairo and FreeType load C modules whose
+# headers those libraries install in their own directories.
 PERRY_SWIFTPM_ENV = \
 	PATH=$(BR_PATH):$(SWIFT_NATIVE_PATH) \
 	PKG_CONFIG_SYSROOT_DIR=$(STAGING_DIR) \
 	PKG_CONFIG_LIBDIR=$(STAGING_DIR)/usr/lib/pkgconfig:$(STAGING_DIR)/usr/share/pkgconfig \
 	PKG_CONFIG_PATH=$(STAGING_DIR)/usr/lib/pkgconfig:$(STAGING_DIR)/usr/share/pkgconfig \
+	PERRY_SYSTEM_PACKAGES=1 \
 	$(PERRY_SWIFTPM_ENV_EXTRA)
 
 PERRY_SWIFTPM = \
@@ -219,6 +237,8 @@ PERRY_SWIFTPM = \
 		--configuration release \
 		-j $(PARALLEL_JOBS) \
 		-Xcc -I$(PERRY_PREFIX)/usr/include \
+		-Xcc -I$(STAGING_DIR)/usr/include/cairo \
+		-Xcc -I$(STAGING_DIR)/usr/include/freetype2 \
 		-Xlinker -L$(PERRY_PREFIX)/usr/lib
 
 # The C libraries the providers link that Buildroot has no package for, or
