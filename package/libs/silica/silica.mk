@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream's releases predate its CMake build; this is master.
-SILICA_VERSION = b4d06c44327fd4672d68f17705ee53db3157389f
+SILICA_VERSION = 56b52807d8571a4c3652f34afc18cf54dbaae417
 SILICA_SITE = $(call github,PureSwift,Silica,$(SILICA_VERSION))
 SILICA_LICENSE = MIT
 SILICA_LICENSE_FILES = LICENSE
@@ -50,6 +50,12 @@ define SILICA_INSTALL_COREGRAPHICS
 		$(TARGET_DIR)/usr/lib/libCoreGraphics.so
 endef
 SILICA_POST_INSTALL_TARGET_HOOKS += SILICA_INSTALL_COREGRAPHICS
+
+# coregraphics-demo, a C program drawing with libCoreGraphics.
+ifeq ($(BR2_PACKAGE_SILICA_COREGRAPHICS_DEMO),y)
+SILICA_CONF_OPTS += -DSILICA_BUILD_COREGRAPHICS_DEMO=ON
+SILICA_EXECUTABLES = coregraphics-demo
+endif
 else
 SILICA_CONF_OPTS += -DSILICA_BUILD_COREGRAPHICS=OFF
 endif
