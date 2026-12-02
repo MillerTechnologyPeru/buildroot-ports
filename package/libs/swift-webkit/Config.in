@@ -1,0 +1,17 @@
+config BR2_PACKAGE_SWIFT_WEBKIT
+	bool "swift-webkit"
+	depends on BR2_PACKAGE_SWIFT
+	depends on BR2_USE_MMU # cacao
+	depends on !BR2_STATIC_LIBS # cacao
+	depends on BR2_TOOLCHAIN_HAS_THREADS # cacao
+	depends on BR2_PACKAGE_WAYLAND # cacao
+	select BR2_PACKAGE_CACAO
+	help
+	  WPE WebKit's engine from Swift (the WPEWebKit module), and
+	  web views in Cacao (CacaoWebKit). WPE WebKit is opened when a
+	  program runs, and is needed then, not to build.
+
+	  https://github.com/PureSwift/WebKit
+
+comment "swift-webkit needs the Swift runtime (the buildroot-swift external)"
+	depends on !BR2_PACKAGE_SWIFT
