@@ -1,0 +1,11 @@
+config BR2_PACKAGE_SWIFT_BINARY_PARSING
+	bool "swift-binary-parsing"
+	depends on BR2_PACKAGE_SWIFT
+	help
+	  Safe binary parsing in Swift (the BinaryParsing module), from
+	  PureSwift's fork of Apple's swift-binary-parsing.
+
+	  https://github.com/PureSwift/swift-binary-parsing
+
+comment "swift-binary-parsing needs the Swift runtime (the buildroot-swift external)"
+	depends on !BR2_PACKAGE_SWIFT
