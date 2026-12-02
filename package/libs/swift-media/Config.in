@@ -1,0 +1,32 @@
+config BR2_PACKAGE_SWIFT_MEDIA
+	bool "swift-media"
+	depends on BR2_PACKAGE_SWIFT
+	depends on !BR2_STATIC_LIBS # sdl3
+	depends on BR2_TOOLCHAIN_HAS_THREADS # sdl3
+	select BR2_PACKAGE_SWIFT_FOUNDATION
+	select BR2_PACKAGE_SWIFT_SDL
+	select BR2_PACKAGE_FFMPEG
+	select BR2_PACKAGE_FFMPEG_SWSCALE
+	help
+	  Media in Swift, over FFmpeg: pixel buffers, video and audio
+	  codecs, media files and playback (MediaCore, PixelBuffers,
+	  VideoCodec, AudioCodec, MediaFiles, MediaPlayback), shown
+	  and heard through SDL3 (MediaSDL).
+
+	  https://github.com/PureSwift/Media
+
+if BR2_PACKAGE_SWIFT_MEDIA
+
+config BR2_PACKAGE_SWIFT_MEDIA_AVFOUNDATION
+	bool "CoreMedia, AVFoundation and AVKit"
+	depends on BR2_USE_MMU # cacao
+	depends on BR2_PACKAGE_WAYLAND # cacao
+	select BR2_PACKAGE_CACAO
+	help
+	  Apple's media frameworks' API over the libraries above, with
+	  AVKit's player views in Cacao.
+
+endif
+
+comment "swift-media needs the Swift runtime (the buildroot-swift external)"
+	depends on !BR2_PACKAGE_SWIFT
