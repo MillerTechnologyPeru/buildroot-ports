@@ -1,0 +1,38 @@
+config BR2_PACKAGE_SWIFT_SPRITE
+	bool "swift-sprite"
+	depends on BR2_PACKAGE_SWIFT
+	depends on !BR2_STATIC_LIBS # sdl3
+	depends on BR2_TOOLCHAIN_HAS_THREADS # sdl3
+	depends on BR2_INSTALL_LIBSTDCPP # swift-harfbuzz
+	depends on BR2_TOOLCHAIN_HAS_SYNC_4 # swift-harfbuzz
+	select BR2_PACKAGE_SWIFT_FOUNDATION
+	select BR2_PACKAGE_SWIFT_PNG
+	select BR2_PACKAGE_SWIFT_FREETYPE
+	select BR2_PACKAGE_SWIFT_HARFBUZZ
+	select BR2_PACKAGE_SWIFT_SDL
+	select BR2_PACKAGE_SDL3_MIXER
+	select BR2_PACKAGE_BOX2D
+	help
+	  2D games in Swift: sprites, texture atlases and batching
+	  (SpriteCore), a SpriteKit-like scene graph (SpriteGraph),
+	  physics over Box2D (SpritePhysics), SpriteKit and Tiled
+	  formats (SpriteFormats), text (SpriteText), and SDL3 drawing
+	  and audio (SpriteSDL, SpriteAudio).
+
+	  https://github.com/PureSwift/swift-sprite
+
+if BR2_PACKAGE_SWIFT_SPRITE
+
+config BR2_PACKAGE_SWIFT_SPRITE_VIEWER
+	bool "sprite-viewer, and video"
+	select BR2_PACKAGE_FFMPEG
+	select BR2_PACKAGE_FFMPEG_SWSCALE
+	select BR2_PACKAGE_SWIFT_ARGUMENT_PARSER
+	help
+	  SpriteVideo, video nodes over FFmpeg, and sprite-viewer, which
+	  shows scenes, maps and a physics demo.
+
+endif
+
+comment "swift-sprite needs the Swift runtime (the buildroot-swift external)"
+	depends on !BR2_PACKAGE_SWIFT
