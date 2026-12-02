@@ -1,0 +1,12 @@
+config BR2_PACKAGE_SWIFT_COREMODEL_SQLITE
+	bool "swift-coremodel-sqlite"
+	depends on BR2_PACKAGE_SWIFT
+	select BR2_PACKAGE_SWIFT_COREMODEL
+	select BR2_PACKAGE_SWIFT_SQLITE
+	help
+	  A CoreModel store in SQLite (the CoreModelSQLite module).
+
+	  https://github.com/PureSwift/CoreModel-SQLite
+
+comment "swift-coremodel-sqlite needs the Swift runtime (the buildroot-swift external)"
+	depends on !BR2_PACKAGE_SWIFT
