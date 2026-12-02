@@ -1,0 +1,15 @@
+config BR2_PACKAGE_SWIFT_HARDWARE
+	bool "swift-hardware"
+	depends on BR2_PACKAGE_SWIFT
+	select BR2_PACKAGE_SWIFT_NETLINK
+	select BR2_PACKAGE_SWIFT_DBUS
+	help
+	  The machine's hardware from Swift (the HardwareKit module):
+	  devices, network interfaces, batteries and power; and
+	  HardwareKitDBus, which reads power, sessions and the screen
+	  saver from UPower and logind over D-Bus.
+
+	  https://github.com/PureSwift/swift-hardware
+
+comment "swift-hardware needs the Swift runtime (the buildroot-swift external)"
+	depends on !BR2_PACKAGE_SWIFT
