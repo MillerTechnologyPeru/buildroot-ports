@@ -1,0 +1,31 @@
+config BR2_PACKAGE_SWIFT_GRAPHITE
+	bool "swift-graphite"
+	depends on BR2_PACKAGE_SWIFT
+	select BR2_PACKAGE_SWIFT_FOUNDATION
+	select BR2_PACKAGE_SWIFT_SYSTEM
+	select BR2_PACKAGE_SWIFT_FREETYPE
+	help
+	  The classic Mac Toolbox in Swift (Graphite): the Memory,
+	  Resource, File, Event, Window, Dialog, Control and Menu
+	  Managers, QuickDraw and the rest, each a library of its own.
+
+	  https://github.com/PureSwift/Graphite
+
+if BR2_PACKAGE_SWIFT_GRAPHITE
+
+config BR2_PACKAGE_SWIFT_GRAPHITE_CACAO
+	bool "show windows with Cacao"
+	depends on BR2_USE_MMU # cacao
+	depends on !BR2_STATIC_LIBS # cacao
+	depends on BR2_TOOLCHAIN_HAS_THREADS # cacao
+	depends on BR2_PACKAGE_WAYLAND # cacao
+	select BR2_PACKAGE_CACAO
+	help
+	  GraphiteCacaoRenderer and GraphiteCacaoHost, which draw
+	  Graphite's windows, controls and dialogs with Cacao and show
+	  them on screen.
+
+endif
+
+comment "swift-graphite needs the Swift runtime (the buildroot-swift external)"
+	depends on !BR2_PACKAGE_SWIFT
