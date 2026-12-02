@@ -21,9 +21,6 @@ if BR2_PACKAGE_SILICA
 config BR2_PACKAGE_SILICA_COREGRAPHICS
 	bool "libCoreGraphics"
 	default y
-	# Its Swift side takes CGFloat as Double, which the header's CGFloat
-	# is only where pointers are 64 bits.
-	depends on BR2_ARCH_IS_64
 	help
 	  libCoreGraphics: Darwin's CoreGraphics C API (CGContext,
 	  CGPath, CGImage and the rest), drawn by Silica with cairo, for
