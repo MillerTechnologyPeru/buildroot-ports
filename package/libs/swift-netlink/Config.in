@@ -1,0 +1,13 @@
+config BR2_PACKAGE_SWIFT_NETLINK
+	bool "swift-netlink"
+	depends on BR2_PACKAGE_SWIFT
+	select BR2_PACKAGE_SWIFT_SOCKET
+	help
+	  Linux's netlink sockets in Swift (the Netlink module), with
+	  generic netlink (NetlinkGeneric) and the nl80211 Wi-Fi
+	  family (Netlink80211).
+
+	  https://github.com/PureSwift/Netlink
+
+comment "swift-netlink needs the Swift runtime (the buildroot-swift external)"
+	depends on !BR2_PACKAGE_SWIFT
