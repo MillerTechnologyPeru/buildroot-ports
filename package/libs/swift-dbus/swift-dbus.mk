@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream's releases predate its shared-library CMake build; this is master.
-SWIFT_DBUS_VERSION = 912e52a65ed4464e71d6a2748a34e64169d9d766
+SWIFT_DBUS_VERSION = c4f4245acc96ba6b78497809cc090edd6aa83f00
 SWIFT_DBUS_SITE = $(call github,PureSwift,DBus,$(SWIFT_DBUS_VERSION))
 SWIFT_DBUS_LICENSE = MIT
 SWIFT_DBUS_LICENSE_FILES = LICENSE
