@@ -1,0 +1,14 @@
+config BR2_PACKAGE_SWIFT_HARFBUZZ
+	bool "swift-harfbuzz"
+	depends on BR2_PACKAGE_SWIFT
+	depends on BR2_INSTALL_LIBSTDCPP # harfbuzz
+	depends on BR2_TOOLCHAIN_HAS_SYNC_4 # harfbuzz
+	select BR2_PACKAGE_SWIFT_FOUNDATION
+	select BR2_PACKAGE_HARFBUZZ
+	help
+	  HarfBuzz text shaping in Swift (the HarfBuzzSwift module).
+
+	  https://github.com/PureSwift/swift-harfbuzz
+
+comment "swift-harfbuzz needs the Swift runtime (the buildroot-swift external)"
+	depends on !BR2_PACKAGE_SWIFT
