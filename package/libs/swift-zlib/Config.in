@@ -1,0 +1,11 @@
+config BR2_PACKAGE_SWIFT_ZLIB
+	bool "swift-zlib"
+	depends on BR2_PACKAGE_SWIFT
+	help
+	  DEFLATE in Swift: LZ77, the zlib and gzip formats over it
+	  (the Zlib and GZip modules), with no C library underneath.
+
+	  https://github.com/PureSwift/swift-zlib
+
+comment "swift-zlib needs the Swift runtime (the buildroot-swift external)"
+	depends on !BR2_PACKAGE_SWIFT
