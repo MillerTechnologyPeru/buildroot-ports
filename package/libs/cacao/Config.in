@@ -8,6 +8,7 @@ config BR2_PACKAGE_CACAO
 	select BR2_PACKAGE_SWIFT_FOUNDATION
 	select BR2_PACKAGE_SILICA
 	select BR2_PACKAGE_SWIFT_SDL
+	select BR2_PACKAGE_SWIFT_DBUS
 	select BR2_PACKAGE_SDL3
 	help
 	  Cacao is the SwiftUI API implemented in Swift, drawing with
@@ -16,14 +17,13 @@ config BR2_PACKAGE_CACAO
 	  installs.
 
 	  Its modules (CacaoRender, Cacao, CacaoCompositor, CacaoHost,
-	  CacaoSDL, CacaoScrollPhysics, SwiftUI, Combine) are built as
-	  shared libraries with library evolution and installed into
-	  the Swift resource directory, like the system's own
-	  frameworks.
+	  CacaoSDL, CacaoScrollPhysics, SwiftUI, Combine and the rest)
+	  are built as shared libraries and installed into the Swift
+	  resource directory, like the system's own frameworks.
 
 	  The @Entry macro's compiler plugin is built for the build
-	  machine (host-cacao-macros) and installed beside the host
-	  Swift compiler, which loads it on its own.
+	  machine (host-cacao-macros) and installed in the output
+	  tree's plugin directory, where every Swift build looks.
 
 	  https://github.com/PureSwift/Cacao
 
