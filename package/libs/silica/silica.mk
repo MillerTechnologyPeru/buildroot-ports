@@ -37,13 +37,35 @@ SILICA_CONF_OPTS += -DSILICA_BUILD_COREGRAPHICS=ON
 # Perry's) takes to mean Apple's, would be true. Swift code that wants the C
 # API names the map with -Xcc -fmodule-map-file.
 define SILICA_MOVE_COREGRAPHICS_MODULE_MAP
-	mkdir -p $(STAGING_DIR)/usr/share/silica
-	sed 's|umbrella header "CoreGraphics.h"|umbrella header "../../include/CoreGraphics/CoreGraphics.h"|' \
-		$(STAGING_DIR)/usr/include/CoreGraphics/module.modulemap \
-		> $(STAGING_DIR)/usr/share/silica/CoreGraphics.modulemap
-	rm -f $(STAGING_DIR)/usr/include/CoreGraphics/module.modulemap
+	if [ -f $(STAGING_DIR)/usr/include/CoreGraphics/module.modulemap ]; then \
+		mkdir -p $(STAGING_DIR)/usr/share/silica && \
+		sed 's|umbrella header "CoreGraphics.h"|umbrella header "../../include/CoreGraphics/CoreGraphics.h"|' \
+			$(STAGING_DIR)/usr/include/CoreGraphics/module.modulemap \
+			> $(STAGING_DIR)/usr/share/silica/CoreGraphics.modulemap && \
+		rm -f $(STAGING_DIR)/usr/include/CoreGraphics/module.modulemap; \
+	fi
 endef
 SILICA_POST_INSTALL_STAGING_HOOKS += SILICA_MOVE_COREGRAPHICS_MODULE_MAP
+
+# Every symbol Silica's export list names (its first column; data symbols are
+# marked in a second) must be defined in libCoreGraphics.
+# If the Cairo modules cannot be imported, canImport(Cairo) turns false and
+# Silica's Cairo backend and libCoreGraphics' Swift half compile to nothing,
+# without an error; libCoreGraphics then links (or fails to) without its
+# functions. This stops the build there, naming what is missing.
+define SILICA_CHECK_COREGRAPHICS
+	$(TARGET_NM) -D --defined-only $(SILICA_BUILDDIR)/lib/libCoreGraphics.so \
+		| awk '{ print $$3 }' | sort -u > $(SILICA_BUILDDIR)/coregraphics-defined.txt
+	grep -v '^#' $(@D)/Scripts/CoreGraphics/symbols.txt | awk 'NF { print $$1 }' | sort -u \
+		| comm -23 - $(SILICA_BUILDDIR)/coregraphics-defined.txt \
+		> $(SILICA_BUILDDIR)/coregraphics-missing.txt
+	if [ -s $(SILICA_BUILDDIR)/coregraphics-missing.txt ]; then \
+		echo "libCoreGraphics is missing $$(wc -l < $(SILICA_BUILDDIR)/coregraphics-missing.txt) of its exports, such as:"; \
+		head -5 $(SILICA_BUILDDIR)/coregraphics-missing.txt; \
+		exit 1; \
+	fi
+endef
+SILICA_POST_BUILD_HOOKS += SILICA_CHECK_COREGRAPHICS
 
 define SILICA_INSTALL_COREGRAPHICS
 	$(INSTALL) -D -m 0755 $(STAGING_DIR)/usr/lib/libCoreGraphics.so \
