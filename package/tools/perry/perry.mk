@@ -42,18 +42,17 @@ ifeq ($(BR2_powerpc),y)
 # the rest. libdispatch (10.6) is the exception, as Foundation's and
 # libSystem's providers are built on it. Not Security, over swift-crypto,
 # whose BoringSSL builds for little-endian machines only ("Unknown target
-# CPU"), nor Core Data, over CoreModel, whose typed-throws async functions
-# crash Swift 6.4.2's code generation for PowerPC (an assertion in
-# IRGenFunction::createErrorResultSlot). The loader, which translates
-# between Darwin's ppc calling convention and Linux's, and Carbon's provider
-# are built by Perry's own scripts.
+# CPU"). The loader, which translates between Darwin's ppc calling
+# convention and Linux's, and Carbon's provider are built by Perry's own
+# scripts.
 PERRY_LOADER = perry
 PERRY_PRODUCTS = \
 	PerrySystem Perryobjc Perrydispatch PerryFoundation PerryCFNetwork \
 	Perryxml2 Perryz Perrybz2 Perryexpat Perrysqlite3 Perryiconv \
 	Perryresolv Perryncurses Perryicucore Perryxar Perrycurl PerryStdCXX PerryBom \
 	PerryOpenAL PerryAudioToolbox PerryAccelerate PerrySystemConfiguration \
-	PerryIOKit PerryOpenGL PerryCoreGraphics PerryQuartzCore PerryAppKit
+	PerryIOKit PerryOpenGL PerryCoreGraphics PerryQuartzCore PerryAppKit \
+	PerryCoreData
 define PERRY_BUILD_LOADER
 	cd $(@D) && PPC_CC=$(TARGET_CC) Scripts/build-ppc-loader.sh
 	cd $(@D) && PPC_CC=$(TARGET_CC) Scripts/build-ppc-carbon.sh
