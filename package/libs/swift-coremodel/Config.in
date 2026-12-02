@@ -1,0 +1,12 @@
+config BR2_PACKAGE_SWIFT_COREMODEL
+	bool "swift-coremodel"
+	depends on BR2_PACKAGE_SWIFT
+	select BR2_PACKAGE_SWIFT_FOUNDATION
+	help
+	  Core Data's model in Swift, without Core Data (the CoreModel
+	  module): entities, attributes, relationships and stores.
+
+	  https://github.com/PureSwift/CoreModel
+
+comment "swift-coremodel needs the Swift runtime (the buildroot-swift external)"
+	depends on !BR2_PACKAGE_SWIFT
