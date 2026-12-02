@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream has no releases; this is master.
-SWIFT_SCENE_VERSION = 65e3904a1cf9c43eec260005134ceb8392e27284
+SWIFT_SCENE_VERSION = 4436306a3d1ef4685687cf520f0b8f44d1b8ed20
 SWIFT_SCENE_SITE = $(call github,PureSwift,swift-scene,$(SWIFT_SCENE_VERSION))
 SWIFT_SCENE_LICENSE = MIT, BSD-3-Clause (Quesa-derived parts)
 SWIFT_SCENE_LICENSE_FILES = LICENSE LICENSE-Quesa
@@ -15,7 +15,8 @@ SWIFT_SCENE_DEPENDENCIES = \
 
 SWIFT_SCENE_LIBRARIES = \
 	SceneCore SceneGraph SceneReality SceneFormats SceneUSD SceneUSDKit USDKit \
-	SceneModel SceneModelGraph SceneQuickDraw3D ScenePhysics SceneSDL
+	SceneModel SceneModelGraph SceneQuickDraw3D SceneSCN SceneKit ScenePhysics \
+	SceneSDL
 
 # ScenePhysics imports CBox3D, which the project installs in the resource
 # directory.
@@ -24,7 +25,17 @@ SWIFT_SCENE_C_MODULES = CBox3D
 SWIFT_SCENE_CONF_OPTS = \
 	-DSCENE_BUILD_PHYSICS=ON \
 	-DSCENE_BUILD_SDL=ON \
-	-DSCENE_BUILD_TOOLS=$(if $(BR2_PACKAGE_SWIFT_SCENE_TOOLS),ON,OFF)
+	-DSCENE_BUILD_TOOLS=$(if $(BR2_PACKAGE_SWIFT_SCENE_TOOLS),ON,OFF) \
+	-DSCENE_BUILD_QUICKDRAW3D=$(if $(BR2_PACKAGE_SWIFT_SCENE_QUICKDRAW3D),ON,OFF)
+
+# libQuickDraw3D: QuickDraw 3D 1.6's C API, which the project installs in
+# /usr/lib, with its headers in /usr/include/QuickDraw3D.
+ifeq ($(BR2_PACKAGE_SWIFT_SCENE_QUICKDRAW3D),y)
+define SWIFT_SCENE_INSTALL_QUICKDRAW3D
+	cp -a $(STAGING_DIR)/usr/lib/libQuickDraw3D.so* $(TARGET_DIR)/usr/lib/
+endef
+SWIFT_SCENE_POST_INSTALL_TARGET_HOOKS += SWIFT_SCENE_INSTALL_QUICKDRAW3D
+endif
 
 SWIFT_SCENE_EXECUTABLES = \
 	$(if $(BR2_PACKAGE_SWIFT_SCENE_TOOLS),scene-convert scene-viewer)
