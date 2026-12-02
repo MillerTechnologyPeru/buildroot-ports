@@ -1,0 +1,16 @@
+config BR2_PACKAGE_SWIFT_DBUS
+	bool "swift-dbus"
+	depends on BR2_PACKAGE_SWIFT
+	select BR2_PACKAGE_SWIFT_SOCKET
+	help
+	  D-Bus in Swift (the DBus module), speaking the protocol over
+	  its own sockets rather than libdbus, with clients for the
+	  standard services, each a library of its own: BlueZ,
+	  NetworkManager, UPower, Login1, ScreenSaver, Avahi,
+	  SecretService, DesktopNotifications, StatusNotifier,
+	  FreedesktopPortal, MPRIS, Polkit and UDisks2.
+
+	  https://github.com/PureSwift/DBus
+
+comment "swift-dbus needs the Swift runtime (the buildroot-swift external)"
+	depends on !BR2_PACKAGE_SWIFT
