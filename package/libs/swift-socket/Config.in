@@ -1,0 +1,14 @@
+config BR2_PACKAGE_SWIFT_SOCKET
+	bool "swift-socket"
+	depends on BR2_PACKAGE_SWIFT
+	select BR2_PACKAGE_SWIFT_FOUNDATION
+	select BR2_PACKAGE_SWIFT_SYSTEM
+	help
+	  Sockets for Swift, over swift-system's file descriptors (the
+	  Socket module): typed addresses and protocols, and async
+	  reads and writes with an event queue.
+
+	  https://github.com/PureSwift/Socket
+
+comment "swift-socket needs the Swift runtime (the buildroot-swift external)"
+	depends on !BR2_PACKAGE_SWIFT
