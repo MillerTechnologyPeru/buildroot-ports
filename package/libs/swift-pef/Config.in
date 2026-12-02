@@ -1,0 +1,26 @@
+config BR2_PACKAGE_SWIFT_PEF
+	bool "swift-pef"
+	depends on BR2_PACKAGE_SWIFT
+	select BR2_PACKAGE_SWIFT_FOUNDATION
+	select BR2_PACKAGE_SWIFT_BINARY_PARSING
+	help
+	  The classic Mac OS's Preferred Executable Format in Swift
+	  (the PEFKit module), and a PowerPC interpreter (PPC32Core).
+
+	  https://github.com/MillerTechnologyPeru/swift-pef
+
+if BR2_PACKAGE_SWIFT_PEF
+
+config BR2_PACKAGE_SWIFT_PEF_BLUEBOX
+	bool "bluebox"
+	select BR2_PACKAGE_SWIFT_GRAPHITE
+	select BR2_PACKAGE_SWIFT_ARGUMENT_PARSER
+	help
+	  bluebox, which runs classic Mac OS PowerPC applications over
+	  Graphite's Toolbox: natively on 32-bit PowerPC, interpreted
+	  elsewhere.
+
+endif
+
+comment "swift-pef needs the Swift runtime (the buildroot-swift external)"
+	depends on !BR2_PACKAGE_SWIFT
