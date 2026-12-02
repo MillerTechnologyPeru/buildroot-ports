@@ -1,0 +1,13 @@
+config BR2_PACKAGE_SWIFT_SQLITE
+	bool "swift-sqlite"
+	depends on BR2_PACKAGE_SWIFT
+	select BR2_PACKAGE_SWIFT_FOUNDATION
+	select BR2_PACKAGE_SQLITE
+	help
+	  SQLite in Swift (the SQLite module): connections, statements,
+	  bindings and Codable rows, over the system's SQLite.
+
+	  https://github.com/PureSwift/SQLite
+
+comment "swift-sqlite needs the Swift runtime (the buildroot-swift external)"
+	depends on !BR2_PACKAGE_SWIFT
