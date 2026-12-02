@@ -4,7 +4,9 @@
 #
 ################################################################################
 
-BOX3D_VERSION = v0.1.0
+# main: swift-scene's physics uses API newer than the one release (v0.1.0),
+# such as b3BodyDef's fixedRotation.
+BOX3D_VERSION = c49bcc63b0a4adabab43042cdcafd6cf9d5cedf3
 BOX3D_SITE = $(call github,erincatto,box3d,$(BOX3D_VERSION))
 BOX3D_LICENSE = MIT
 BOX3D_LICENSE_FILES = LICENSE
