@@ -38,6 +38,8 @@ config BR2_PACKAGE_PERRY
 	select BR2_PACKAGE_SQLITE
 	select BR2_PACKAGE_OPENBLAS if BR2_PACKAGE_OPENBLAS_ARCH_SUPPORTS # Accelerate
 	select BR2_PACKAGE_DBUS
+	# Metal's provider, on Vulkan, on 64-bit, where Rust builds it
+	select BR2_PACKAGE_METAL2VULKAN if BR2_PACKAGE_METAL2VULKAN_ARCH_SUPPORTS
 	# JavaScriptCore's provider, and the web views', on 64-bit, wherever
 	# WPE WebKit can be built
 	select BR2_PACKAGE_WPEWEBKIT if (BR2_aarch64 || BR2_x86_64) && \
@@ -59,7 +61,8 @@ config BR2_PACKAGE_PERRY
 	  On arm64 and x86_64, perry runs arm64 iOS and Mac programs, and
 	  x86_64 Mac ones, with every provider but Carbon's: JavaScriptCore's
 	  too, over WPE WebKit's JavaScriptCore, where WPE WebKit can be
-	  built (with EGL and GLES), which it then selects.
+	  built (with EGL and GLES), which it then selects; and Metal's
+	  over Vulkan, through metal2vulkan, which it selects as well.
 
 	  On 32-bit ARM it builds perry32, which runs armv7 iOS programs
 	  as a 32-bit process, with the providers of what iOS 10, the last
