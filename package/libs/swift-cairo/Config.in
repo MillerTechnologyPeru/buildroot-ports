@@ -4,10 +4,10 @@ config BR2_PACKAGE_SWIFT_CAIRO
 	depends on BR2_USE_MMU # cairo
 	select BR2_PACKAGE_SWIFT_FOUNDATION
 	select BR2_PACKAGE_SWIFT_FONTCONFIG
+	select BR2_PACKAGE_SWIFT_FREETYPE
 	select BR2_PACKAGE_CAIRO
-	select BR2_PACKAGE_CAIRO_PNG
-	select BR2_PACKAGE_CAIRO_PDF
-	select BR2_PACKAGE_CAIRO_SVG
+	select BR2_PACKAGE_CAIRO_PNG # PNG and SVG surfaces
+	select BR2_PACKAGE_CAIRO_ZLIB # PDF surface
 	select BR2_PACKAGE_FREETYPE
 	help
 	  The Cairo Swift module from PureSwift: a Swift interface to
