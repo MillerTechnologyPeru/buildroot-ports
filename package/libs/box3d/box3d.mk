@@ -23,4 +23,11 @@ BOX3D_CONF_OPTS = \
 	-DBOX3D_UNIT_TESTS=OFF \
 	-DBOX3D_VALIDATE=OFF
 
+# Its x86 SIMD path is SSE2, which Buildroot's i686 does not assume: the
+# intrinsics fail to inline ("target specific option mismatch"). The scalar
+# path is used on x86 CPUs without SSE2.
+ifeq ($(BR2_i386):$(BR2_X86_CPU_HAS_SSE2),y:)
+BOX3D_CONF_OPTS += -DBOX3D_DISABLE_SIMD=ON
+endif
+
 $(eval $(cmake-package))
