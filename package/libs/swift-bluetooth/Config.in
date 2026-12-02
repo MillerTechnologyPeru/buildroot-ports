@@ -1,0 +1,12 @@
+config BR2_PACKAGE_SWIFT_BLUETOOTH
+	bool "swift-bluetooth"
+	depends on BR2_PACKAGE_SWIFT
+	select BR2_PACKAGE_SWIFT_FOUNDATION
+	help
+	  Bluetooth's types in Swift (the Bluetooth module): addresses,
+	  UUIDs, company and unit identifiers, and the assigned numbers.
+
+	  https://github.com/PureSwift/Bluetooth
+
+comment "swift-bluetooth needs the Swift runtime (the buildroot-swift external)"
+	depends on !BR2_PACKAGE_SWIFT
