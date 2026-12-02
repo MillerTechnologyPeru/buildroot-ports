@@ -3,14 +3,13 @@ config BR2_PACKAGE_SWIFT_SDL
 	depends on BR2_PACKAGE_SWIFT
 	depends on !BR2_STATIC_LIBS # sdl3
 	depends on BR2_TOOLCHAIN_HAS_THREADS # sdl3
+	select BR2_PACKAGE_SWIFT_FOUNDATION
 	select BR2_PACKAGE_SDL3
 	help
-	  The CSDL3 module from PureSwift's SDL package, which lets
-	  Swift code call SDL3 with "import CSDL3".
-
-	  Only the C module is installed (a module map over SDL3's
-	  headers, into the Swift resource directory); the package's
-	  Swift wrappers are not built.
+	  SDL 3 in Swift, from PureSwift's SDL package: the SDL3Swift
+	  module, over the CSDL3 C module; and, when SDL_image, SDL_mixer
+	  and SDL_ttf are enabled, SDL3Image, SDL3Mixer and the CSDL3TTF
+	  C module.
 
 	  https://github.com/PureSwift/SDL
 
