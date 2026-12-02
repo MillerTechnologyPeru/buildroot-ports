@@ -1,0 +1,10 @@
+config BR2_PACKAGE_SWIFT_JPEG
+	bool "swift-jpeg"
+	depends on BR2_PACKAGE_SWIFT
+	help
+	  JPEG decoding and encoding in Swift (the JPEG module).
+
+	  https://github.com/PureSwift/swift-jpeg
+
+comment "swift-jpeg needs the Swift runtime (the buildroot-swift external)"
+	depends on !BR2_PACKAGE_SWIFT
