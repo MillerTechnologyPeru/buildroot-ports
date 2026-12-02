@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream has no releases of the SwiftUI implementation; this is develop.
-CACAO_VERSION = 0074c0c484a577dc76cea725e1a465cc2de757fb
+CACAO_VERSION = 19adb7be8bd00692c476a0ac947a74c4430d9fb4
 CACAO_SITE = $(call github,PureSwift,Cacao,$(CACAO_VERSION))
 CACAO_LICENSE = MIT
 CACAO_LICENSE_FILES = LICENSE
@@ -13,6 +13,14 @@ CACAO_LICENSE_FILES = LICENSE
 # builds against Cacao can use the @Entry macro.
 CACAO_DEPENDENCIES = \
 	host-cacao-macros swift-foundation silica swift-sdl swift-dbus sdl3 wayland
+
+# The demo's command line.
+ifeq ($(BR2_PACKAGE_CACAO_DEMO),y)
+CACAO_DEPENDENCIES += swift-argument-parser
+endif
+
+# CacaoWayland's C module, which Cacao installs in the resource directory.
+CACAO_C_MODULES = CacaoWayland
 
 CACAO_LIBRARIES = \
 	Cacao CacaoCompositor CacaoDBus CacaoDBusMenu CacaoHost CacaoRender \
