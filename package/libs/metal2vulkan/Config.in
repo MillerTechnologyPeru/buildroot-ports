@@ -1,0 +1,25 @@
+config BR2_PACKAGE_METAL2VULKAN_ARCH_SUPPORTS
+	bool
+	default y if BR2_aarch64 || BR2_x86_64
+	depends on BR2_PACKAGE_HOST_RUSTC_TARGET_ARCH_SUPPORTS
+
+config BR2_PACKAGE_METAL2VULKAN
+	bool "metal2vulkan"
+	depends on BR2_PACKAGE_METAL2VULKAN_ARCH_SUPPORTS
+	depends on !BR2_STATIC_LIBS # dynamic library
+	depends on BR2_INSTALL_LIBSTDCPP # vulkan-loader
+	depends on BR2_TOOLCHAIN_HAS_THREADS # vulkan-loader
+	select BR2_PACKAGE_HOST_RUSTC
+	select BR2_PACKAGE_VULKAN_LOADER
+	help
+	  The Metal API on Vulkan: Metal shaders translated to SPIR-V,
+	  and Metal's devices, buffers, textures and command encoders
+	  over a Vulkan device. Installs libmetal2vulkan.so, the C ABI
+	  Perry's Metal provider opens at run time.
+
+	  https://github.com/MillerTechnologyPeru/metal2vulkan
+
+comment "metal2vulkan needs a toolchain w/ C++, threads, dynamic library"
+	depends on BR2_PACKAGE_METAL2VULKAN_ARCH_SUPPORTS
+	depends on BR2_STATIC_LIBS || !BR2_INSTALL_LIBSTDCPP || \
+		!BR2_TOOLCHAIN_HAS_THREADS
