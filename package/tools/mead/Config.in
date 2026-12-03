@@ -1,0 +1,20 @@
+config BR2_PACKAGE_MEAD
+	bool "mead"
+	depends on BR2_aarch64 || BR2_x86_64
+	depends on BR2_PACKAGE_SWIFT
+	select BR2_PACKAGE_SWIFT_FOUNDATION
+	select BR2_PACKAGE_WAYLAND
+	select BR2_PACKAGE_SDL3 # run time
+	help
+	  Mead, a loader and runtime for Android apps' native (JNI)
+	  libraries on Linux: arm64 Android ELF libraries loaded beside
+	  stand-ins for bionic, libandroid, EGL and GLES, Vulkan,
+	  OpenSL ES and AAudio, with the Android framework's classes on
+	  a JVM of its own (and optionally ART), the display and input
+	  through SDL3.
+
+	  It loads arm64 Android libraries only: on x86_64 it builds and
+	  installs, but has nothing it can load until it learns x86_64
+	  Android's.
+
+	  https://github.com/MillerTechnologyPeru/Mead
