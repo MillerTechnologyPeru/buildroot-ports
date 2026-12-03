@@ -4,7 +4,7 @@
 #
 ################################################################################
 # Version.: Commits on Aug, 2023
-HURRICAN_VERSION = 67da195a2fea7cb43202626a18f13357ac6adac2
+HURRICAN_VERSION = 0d91d1f2d40f38d21e7f41afc01369ee55649fb6
 HURRICAN_SITE = https://github.com/HurricanGame/Hurrican
 
 HURRICAN_DEPENDENCIES = sdl2 sdl2_mixer sdl2_image libepoxy
