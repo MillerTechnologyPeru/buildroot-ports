@@ -8,6 +8,10 @@ config BR2_PACKAGE_PORTMASTER
 	depends on BR2_PACKAGE_EMULATIONSTATION
 	select BR2_PACKAGE_BASH
 	select BR2_PACKAGE_PYTHON3
+	# pugwash, its GUI, unpacks its Python libraries from a deflated zip
+	# and downloads ports over https.
+	select BR2_PACKAGE_PYTHON3_ZLIB
+	select BR2_PACKAGE_PYTHON3_SSL
 	select BR2_PACKAGE_UNZIP
 	select BR2_PACKAGE_SDL2
 	select BR2_PACKAGE_LIBCURL
