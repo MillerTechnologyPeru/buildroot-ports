@@ -45,8 +45,9 @@ EMULATIONSTATION_DEPENDENCIES += libgles
 EMULATIONSTATION_CONF_OPTS += -DGLES2=1
 endif
 
-# Audio through ALSA rather than PulseAudio: this system runs PipeWire, whose
-# ALSA plugin routes it, and there is no PulseAudio daemon to talk to.
+# Audio and volume through ALSA rather than PulseAudio: ALSA's default PCM and
+# mixer are PipeWire's (see /etc/alsa/conf.d), and the image has no libpulse
+# for the PulseAudio build to link.
 EMULATIONSTATION_CONF_OPTS += -DENABLE_PULSE=0
 
 # Squashfs app images (see the overlay's es-launch): entries in the Apps/
