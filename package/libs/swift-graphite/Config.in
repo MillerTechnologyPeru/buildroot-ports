@@ -25,6 +25,13 @@ config BR2_PACKAGE_SWIFT_GRAPHITE_CACAO
 	  Graphite's windows, controls and dialogs with Cacao and show
 	  them on screen.
 
+config BR2_PACKAGE_SWIFT_GRAPHITE_QUICKDRAW
+	bool "libQuickDraw"
+	help
+	  libQuickDraw, QuickDraw's C API over Graphite, for programs
+	  written against the classic Macintosh's Quickdraw.h, whose
+	  headers install in /usr/include/QuickDraw.
+
 endif
 
 comment "swift-graphite needs the Swift runtime (the buildroot-swift external)"
