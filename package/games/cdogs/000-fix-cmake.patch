@@ -1,9 +1,11 @@
---- a/src/cdogs/CMakeLists.txt	2023-07-23 11:10:55.933528411 +0200
-+++ b/src/cdogs/CMakeLists.txt	2023-07-23 11:11:11.928905892 +0200
-@@ -247,5 +247,5 @@
+diff --git a/src/cdogs/CMakeLists.txt b/src/cdogs/CMakeLists.txt
+index 8f96bd6..ad6925b 100644
+--- a/src/cdogs/CMakeLists.txt
++++ b/src/cdogs/CMakeLists.txt
+@@ -252,5 +252,5 @@ target_link_libraries(cdogs
+ 	SDL_joystickbuttonnames
  	yajl_s
  	SDL2::SDL2
- 	SDL2_image::SDL2_image
 -	SDL2_mixer::SDL2_mixer
 +	SDL2_mixer
  	${ENet_LIBRARIES})
