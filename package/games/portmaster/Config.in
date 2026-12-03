@@ -9,8 +9,11 @@ config BR2_PACKAGE_PORTMASTER
 	select BR2_PACKAGE_BASH
 	select BR2_PACKAGE_PYTHON3
 	# pugwash, its GUI, unpacks its Python libraries from a deflated zip
-	# and downloads ports over https.
+	# and its fonts from a .tar.xz, reads XML, and downloads ports over
+	# https.
 	select BR2_PACKAGE_PYTHON3_ZLIB
+	select BR2_PACKAGE_PYTHON3_XZ
+	select BR2_PACKAGE_PYTHON3_PYEXPAT
 	select BR2_PACKAGE_PYTHON3_SSL
 	select BR2_PACKAGE_UNZIP
 	select BR2_PACKAGE_SDL2
