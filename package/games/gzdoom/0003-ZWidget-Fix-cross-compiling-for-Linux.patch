@@ -1,0 +1,48 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Alsey Coleman Miller
+Date: Thu, 3 Dec 2026 12:00:00 +0000
+Subject: [PATCH] ZWidget: Fix cross-compiling for Linux
+
+ZWidget unconditionally builds its X11 backend on Linux and links
+against libX11 and libXi. Only build it when both libraries are found,
+so gzdoom can be built for systems without X11, where the SDL2 backend
+is used instead.
+
+Also drop the hardcoded /usr/lib64/dbus-1.0/include include directory.
+It points at the build machine when cross-compiling, and the
+platform-specific dbus include directory is already part of
+DBUS_INCLUDE_DIRS from pkg-config.
+---
+ libraries/ZWidget/CMakeLists.txt | 14 ++++++++++----
+ 1 file changed, 10 insertions(+), 4 deletions(-)
+
+diff --git a/libraries/ZWidget/CMakeLists.txt b/libraries/ZWidget/CMakeLists.txt
+index bc5f43a..4f651a2 100644
+--- a/libraries/ZWidget/CMakeLists.txt
++++ b/libraries/ZWidget/CMakeLists.txt
+@@ -240,12 +240,18 @@ elseif(APPLE)
+ 	set(ZWIDGET_DEFINES -DUNIX -D_UNIX)
+ 	set(ZWIDGET_LINK_OPTIONS -pthread)
+ else()
+-	set(ZWIDGET_SOURCES ${ZWIDGET_SOURCES} ${ZWIDGET_X11_SOURCES})
+-	set(ZWIDGET_LIBS ${CMAKE_DL_LIBS} -lX11 -lXi)
+-	set(ZWIDGET_DEFINES -DUNIX -D_UNIX -DUSE_X11)
++	find_package(X11)
++	if (X11_FOUND AND X11_Xi_FOUND)
++		set(ZWIDGET_SOURCES ${ZWIDGET_SOURCES} ${ZWIDGET_X11_SOURCES})
++		set(ZWIDGET_INCLUDE_DIRS ${ZWIDGET_INCLUDE_DIRS} ${X11_INCLUDE_DIR} ${X11_Xi_INCLUDE_PATH})
++		set(ZWIDGET_LIBS ${CMAKE_DL_LIBS} -lX11 -lXi)
++		set(ZWIDGET_DEFINES -DUNIX -D_UNIX -DUSE_X11)
++	else()
++		set(ZWIDGET_LIBS ${CMAKE_DL_LIBS})
++		set(ZWIDGET_DEFINES -DUNIX -D_UNIX)
++	endif()
+ 	set(ZWIDGET_LINK_OPTIONS -pthread)
+ 	if (DBUS_FOUND)
+-		include_directories("/usr/lib64/dbus-1.0/include") # Bazzite (and probably Fedora 42) keeps the platform-specific dbus headers in this folder
+ 		set(ZWIDGET_SOURCES ${ZWIDGET_SOURCES} ${ZWIDGET_DBUS_SOURCES})
+ 		set(ZWIDGET_INCLUDE_DIRS ${ZWIDGET_INCLUDE_DIRS} ${DBUS_INCLUDE_DIRS})
+ 		set(ZWIDGET_LIBS ${ZWIDGET_LIBS} ${DBUS_LDFLAGS})
+-- 
+2.47.3
+
