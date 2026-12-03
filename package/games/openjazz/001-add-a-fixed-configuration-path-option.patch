@@ -1,0 +1,52 @@
+From c0516a0b071a2051b0ec40182a008a0a539d8338 Mon Sep 17 00:00:00 2001
+From: Alsey Coleman Miller
+Date: Thu, 3 Dec 2026 09:36:33 -0500
+Subject: [PATCH] Add a fixed configuration path option
+
+Mirror the DATAPATH option with CONFIGPATH, a directory that is
+registered as the configuration path ahead of the platform (XDG)
+paths, so openjazz.cfg is read from and written to it.
+
+---
+ CMakeLists.txt | 7 +++++++
+ src/main.cpp   | 6 ++++++
+ 2 files changed, 13 insertions(+)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index e6662b4..0bd67ee 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -155,6 +155,13 @@ if(DATAPATH)
+ 	target_compile_definitions(OpenJazz PRIVATE DATAPATH="${DATAPATH}")
+ endif()
+ 
++# path to configuration
++
++set(CONFIGPATH "" CACHE PATH "Fixed path where the configuration is stored")
++if(CONFIGPATH)
++	target_compile_definitions(OpenJazz PRIVATE CONFIGPATH="${CONFIGPATH}")
++endif()
++
+ # bundled libraries
+ 
+ add_subdirectory(ext)
+diff --git a/src/main.cpp b/src/main.cpp
+index 71b7fff..23d66c1 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -183,6 +183,12 @@ void startUp (const char *argv0, int pathCount, char *paths[]) {
+ 	unsigned char* pixels = NULL;
+ 	SetupOptions config;
+ 
++	// Use a fixed configuration directory, if available. Only the first
++	// writeable configuration path is used, so it has to come first.
++#ifdef CONFIGPATH
++	gamePaths.add(createString(CONFIGPATH), PATH_TYPE_CONFIG);
++#endif
++
+ 	// Determine paths
+ 	platform->AddGamePaths();
+ 
+-- 
+2.47.3
+
