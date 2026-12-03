@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream has no releases; this is master.
-SWIFT_PEF_VERSION = 6c46034c51a939f40c4a20bb29180877bd388389
+SWIFT_PEF_VERSION = f191a727d692c554bfab9852883d0799858f5499
 SWIFT_PEF_SITE = $(call github,MillerTechnologyPeru,swift-pef,$(SWIFT_PEF_VERSION))
 SWIFT_PEF_LICENSE = MIT
 SWIFT_PEF_LICENSE_FILES = LICENSE
