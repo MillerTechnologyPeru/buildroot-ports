@@ -1,0 +1,14 @@
+config BR2_PACKAGE_SWIFT_JAVASCRIPTCORE
+	bool "swift-javascriptcore"
+	depends on BR2_PACKAGE_SWIFT
+	depends on BR2_PACKAGE_WPEWEBKIT
+	select BR2_PACKAGE_SWIFT_FOUNDATION
+	help
+	  JavaScriptCore in Swift (JavaScriptCoreSwift): contexts, values,
+	  functions and errors over JavaScriptCore's C API, which WPE
+	  WebKit provides.
+
+	  https://github.com/PureSwift/JavaScriptCore
+
+comment "swift-javascriptcore needs the Swift runtime and WPE WebKit"
+	depends on !BR2_PACKAGE_SWIFT || !BR2_PACKAGE_WPEWEBKIT
