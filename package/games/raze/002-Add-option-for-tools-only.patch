@@ -1,18 +1,51 @@
---- a/CMakeLists.txt	2023-07-12 09:46:32.433403667 +0200
-+++ b/CMakeLists.txt	2023-07-12 09:47:10.218043808 +0200
-@@ -20,6 +20,8 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 5565bfd..e60c045 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -59,6 +59,8 @@ list( APPEND CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake )
  include( FindPackageHandleStandardArgs )
  
  # Support cross compiling
-+option(TOOLS_ONLY "Only build the tools, not gzdoom itself (useful for cross-compiling)" OFF)
++option(TOOLS_ONLY "Only build the tools, not raze itself (useful for cross-compiling)" OFF)
 +
  option( FORCE_CROSSCOMPILE "Turn on cross compiling." NO )
  if( FORCE_CROSSCOMPILE )
  	set( CMAKE_CROSSCOMPILING TRUE )
-@@ -418,8 +420,10 @@
+@@ -370,12 +372,14 @@ option(FORCE_INTERNAL_BZIP2 "Use internal bzip2")
+ option(FORCE_INTERNAL_ASMJIT "Use internal asmjit" ON)
+ mark_as_advanced( FORCE_INTERNAL_ASMJIT )
+ 
+-if (HAVE_VULKAN)
+-	add_subdirectory( libraries/ZVulkan )
+-endif()
++if ( NOT TOOLS_ONLY )
++	if (HAVE_VULKAN)
++		add_subdirectory( libraries/ZVulkan )
++	endif()
+ 
+-add_subdirectory( libraries/ZWidget )
+-add_subdirectory( libraries/webp )
++	add_subdirectory( libraries/ZWidget )
++	add_subdirectory( libraries/webp )
++endif()
+ 
+ add_subdirectory( libraries/discordrpc EXCLUDE_FROM_ALL )
+ set( DRPC_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/libraries/discordrpc/include" )
+@@ -408,7 +412,9 @@ if( ${HAVE_VM_JIT} )
+ 		set( ASMJIT_LIBRARY asmjit )
+ 	endif()
+ endif()
+-add_subdirectory( libraries/libtess )
++if ( NOT TOOLS_ONLY )
++	add_subdirectory( libraries/libtess )
++endif()
+ set( TESS_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/libraries/libtess/Include )
+ set( TESS_LIBRARIES tess2 )
+ set( TESS_LIBRARY tess2 )
+@@ -445,8 +451,10 @@ endif()
  add_subdirectory( libraries/lzma )
+ add_subdirectory( libraries/miniz )
  add_subdirectory( tools )
- add_subdirectory( libraries/gdtoa )
 -add_subdirectory( wadsrc )
 -add_subdirectory( source )
 +if ( NOT TOOLS_ONLY )
