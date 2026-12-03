@@ -11,9 +11,10 @@ PERRY_SWIFT_RUNTIME_VERSION = $(shell sed -n 's/^PERRY_VERSION = //p' \
 	$(BR2_EXTERNAL_SWIFTLINUXPORTS_PATH)/package/tools/perry/perry.mk)
 
 # Built on a Mac by swift-linux's build-perry-darwin workflow, one asset for
-# each Perry commit, named by it.
+# each architecture and Perry commit.
+PERRY_SWIFT_RUNTIME_ARCH = $(if $(BR2_aarch64),arm64,x86_64)
 PERRY_SWIFT_RUNTIME_SOURCE = \
-	perry-swift-runtime-x86_64-$(shell echo $(PERRY_SWIFT_RUNTIME_VERSION) | cut -c1-12).tar.gz
+	perry-swift-runtime-$(PERRY_SWIFT_RUNTIME_ARCH)-$(shell echo $(PERRY_SWIFT_RUNTIME_VERSION) | cut -c1-12).tar.gz
 PERRY_SWIFT_RUNTIME_SITE = \
 	https://github.com/MillerTechnologyPeru/swift-linux/releases/download/perry-darwin-latest
 PERRY_SWIFT_RUNTIME_LICENSE = Apache-2.0 with Runtime Library Exception (Swift), MIT (Perry)
