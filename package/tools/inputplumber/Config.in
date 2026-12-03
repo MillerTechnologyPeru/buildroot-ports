@@ -1,0 +1,23 @@
+config BR2_PACKAGE_INPUTPLUMBER
+	bool "inputplumber"
+	depends on BR2_PACKAGE_HOST_RUSTC_TARGET_ARCH_SUPPORTS
+	depends on BR2_PACKAGE_HAS_UDEV
+	depends on BR2_TOOLCHAIN_HAS_THREADS
+	select BR2_PACKAGE_HOST_RUSTC
+	select BR2_PACKAGE_DBUS # runtime: its D-Bus interface
+	help
+	  InputPlumber, an input router and remapper: it combines a
+	  handheld's input devices - buttons, d-pad and sticks that the
+	  kernel registers as separate devices - into one virtual
+	  gamepad (a DualSense here), which frontends and emulators see
+	  as a single controller.
+
+	  Upstream's device definitions for the Rockchip RK3566
+	  handhelds (Powkiddy, Anbernic) are installed beside
+	  InputPlumber's own.
+
+	  https://github.com/ShadowBlip/InputPlumber
+
+comment "inputplumber needs udev and a toolchain w/ threads"
+	depends on BR2_PACKAGE_HOST_RUSTC_TARGET_ARCH_SUPPORTS
+	depends on !BR2_PACKAGE_HAS_UDEV || !BR2_TOOLCHAIN_HAS_THREADS
