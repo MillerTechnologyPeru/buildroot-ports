@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream has no releases; this is master.
-SWIFT_SCENE_VERSION = 6dd1b53001365d88a82cd847b2b5de27e1cb7cd2
+SWIFT_SCENE_VERSION = 92126607766b016958e29ab96002b8943f0ea176
 SWIFT_SCENE_SITE = $(call github,PureSwift,swift-scene,$(SWIFT_SCENE_VERSION))
 SWIFT_SCENE_LICENSE = MIT, BSD-3-Clause (Quesa-derived parts)
 SWIFT_SCENE_LICENSE_FILES = LICENSE LICENSE-Quesa
@@ -16,7 +16,7 @@ SWIFT_SCENE_DEPENDENCIES = \
 SWIFT_SCENE_LIBRARIES = \
 	SceneCore SceneGraph SceneReality SceneFormats SceneUSD SceneUSDKit USDKit \
 	SceneModel SceneModelGraph SceneQuickDraw3D SceneSCN SceneKit ScenePhysics \
-	SceneSDL
+	SceneSCNPhysics SceneSDL
 
 # ScenePhysics imports CBox3D, which the project installs in the resource
 # directory.
