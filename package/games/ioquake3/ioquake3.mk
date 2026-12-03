@@ -3,51 +3,33 @@
 # ioquake3
 #
 ################################################################################
-# Version: Commits on Jul 6, 2023
-IOQUAKE3_VERSION = 10a45cbdc131a35530d89bd3cfc2a7eed74b54cc
+# Version: Commits on Nov 4, 2026
+IOQUAKE3_VERSION = 52088b9eae247d8e321c8dc1fb49a879652854f9
 IOQUAKE3_SITE = $(call github,ioquake,ioq3,$(IOQUAKE3_VERSION))
 IOQUAKE3_LICENSE = GPL-2.0
 IOQUAKE3_LICENSE_FILE = COPYING.txt
 
 IOQUAKE3_DEPENDENCIES = sdl2
 
-IOQUAKE3_BUILD_ARGS += BUILD_SERVER=0
-IOQUAKE3_BUILD_ARGS += BUILD_CLIENT=1
-IOQUAKE3_BUILD_ARGS += BUILD_BASEGAME=1
-IOQUAKE3_BUILD_ARGS += BUILD_MISSIONPACK=1
-IOQUAKE3_BUILD_ARGS += BUILD_GAME_SO=0
-IOQUAKE3_BUILD_ARGS += BUILD_GAME_QVM=0
-IOQUAKE3_BUILD_ARGS += CROSS_COMPILING=1
-IOQUAKE3_BUILD_ARGS += USE_RENDERER_DLOPEN=1
+IOQUAKE3_SUPPORTS_IN_SOURCE_BUILD = NO
+
+IOQUAKE3_CONF_OPTS += -DBUILD_SERVER=OFF
+IOQUAKE3_CONF_OPTS += -DBUILD_CLIENT=ON
+IOQUAKE3_CONF_OPTS += -DBUILD_RENDERER_GL1=ON
+IOQUAKE3_CONF_OPTS += -DBUILD_RENDERER_GL2=ON
+IOQUAKE3_CONF_OPTS += -DBUILD_GAME_LIBRARIES=OFF
+IOQUAKE3_CONF_OPTS += -DBUILD_GAME_QVMS=OFF
+IOQUAKE3_CONF_OPTS += -DUSE_RENDERER_DLOPEN=ON
 
 ifeq ($(BR2_PACKAGE_GL4ES),y)
     IOQUAKE3_DEPENDENCIES += gl4es
 endif
 
-ifeq ($(BR2_aarch64),y)
-    IOQUAKE3_BUILD_ARGS += COMPILE_ARCH=arm64
-    IOQUAKE3_ARCH = arm64
-else ifeq ($(BR2_arm),y)
-    IOQUAKE3_BUILD_ARGS += COMPILE_ARCH=armv7l
-    IOQUAKE3_ARCH = armv7l
-else ifeq ($(BR2_x86_64),y)
-    IOQUAKE3_BUILD_ARGS += COMPILE_ARCH=x86_64
-    IOQUAKE3_ARCH = x86_64
-endif
-
-define IOQUAKE3_BUILD_CMDS
-	$(TARGET_CONFIGURE_OPTS) $(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" \
-	    $(IOQUAKE3_BUILD_ARGS) SYSROOT=$(STAGING_DIR) -C $(@D) -f Makefile
-endef
-
+# The client and the renderer libraries it dlopens all live together
+# in /usr/bin/ioquake3
 define IOQUAKE3_INSTALL_TARGET_CMDS
-	mkdir -p $(TARGET_DIR)/usr/bin/ioquake3
-	$(INSTALL) -D $(@D)/build/release-linux-$(IOQUAKE3_ARCH)/ioquake3.$(IOQUAKE3_ARCH) \
-		$(TARGET_DIR)/usr/bin/ioquake3/ioquake3
-	$(INSTALL) -D $(@D)/build/release-linux-$(IOQUAKE3_ARCH)/renderer_opengl1_$(IOQUAKE3_ARCH).so \
-		$(TARGET_DIR)/usr/bin/ioquake3/
-	$(INSTALL) -D $(@D)/build/release-linux-$(IOQUAKE3_ARCH)/renderer_opengl2_$(IOQUAKE3_ARCH).so \
-		$(TARGET_DIR)/usr/bin/ioquake3/
+	$(TARGET_MAKE_ENV) $(BR2_CMAKE) --install $(IOQUAKE3_BUILDDIR) \
+		--prefix $(TARGET_DIR)/usr/bin/ioquake3
 endef
 
 define IOQUAKE3_EVMAPY
@@ -58,4 +40,4 @@ endef
 
 IOQUAKE3_POST_INSTALL_TARGET_HOOKS += IOQUAKE3_EVMAPY
 
-$(eval $(generic-package))
+$(eval $(cmake-package))
