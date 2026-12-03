@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream has no releases; this is master.
-SWIFT_GRAPHITE_VERSION = 51334ad471dacdbe554e60eeb9d955245aeb0047
+SWIFT_GRAPHITE_VERSION = 972d75530ba9d2707d721cd02c454d205c8c08a1
 SWIFT_GRAPHITE_SITE = $(call github,PureSwift,Graphite,$(SWIFT_GRAPHITE_VERSION))
 SWIFT_GRAPHITE_LICENSE = MIT
 SWIFT_GRAPHITE_LICENSE_FILES = LICENSE
@@ -32,6 +32,18 @@ SWIFT_GRAPHITE_SWIFT_FLAGS = \
 	-Xcc -I$(STAGING_DIR)/usr/include/freetype2
 else
 SWIFT_GRAPHITE_CONF_OPTS += -DGRAPHITE_BUILD_CACAO=OFF
+endif
+
+# libQuickDraw: QuickDraw's C API over Graphite2D, which the project installs
+# in /usr/lib, with its headers in /usr/include/QuickDraw.
+ifeq ($(BR2_PACKAGE_SWIFT_GRAPHITE_QUICKDRAW),y)
+SWIFT_GRAPHITE_CONF_OPTS += -DGRAPHITE_BUILD_QUICKDRAW=ON
+define SWIFT_GRAPHITE_INSTALL_QUICKDRAW
+	cp -a $(STAGING_DIR)/usr/lib/libQuickDraw.so* $(TARGET_DIR)/usr/lib/
+endef
+SWIFT_GRAPHITE_POST_INSTALL_TARGET_HOOKS += SWIFT_GRAPHITE_INSTALL_QUICKDRAW
+else
+SWIFT_GRAPHITE_CONF_OPTS += -DGRAPHITE_BUILD_QUICKDRAW=OFF
 endif
 
 $(eval $(swift-cmake-package))
