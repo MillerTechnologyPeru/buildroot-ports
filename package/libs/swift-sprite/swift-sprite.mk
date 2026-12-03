@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream has no releases; this is master.
-SWIFT_SPRITE_VERSION = 223667a4731f28114dec88ba280447b5bd278be4
+SWIFT_SPRITE_VERSION = e024f7a7de0b1d11ff584ec37339d1a384e3db23
 SWIFT_SPRITE_SITE = $(call github,PureSwift,swift-sprite,$(SWIFT_SPRITE_VERSION))
 SWIFT_SPRITE_LICENSE = MIT
 SWIFT_SPRITE_LICENSE_FILES = LICENSE
