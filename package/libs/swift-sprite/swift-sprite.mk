@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream has no releases; this is master.
-SWIFT_SPRITE_VERSION = e024f7a7de0b1d11ff584ec37339d1a384e3db23
+SWIFT_SPRITE_VERSION = 5cf701175b0a7397bd288067cc3047554d0f9371
 SWIFT_SPRITE_SITE = $(call github,PureSwift,swift-sprite,$(SWIFT_SPRITE_VERSION))
 SWIFT_SPRITE_LICENSE = MIT
 SWIFT_SPRITE_LICENSE_FILES = LICENSE
@@ -14,7 +14,7 @@ SWIFT_SPRITE_DEPENDENCIES = \
 	swift-sdl sdl3_mixer box2d
 
 SWIFT_SPRITE_LIBRARIES = \
-	SpriteCore SpritePhysics SpriteGraph SpriteFormats SpriteText SpriteSDL \
+	SpriteMath SpriteCore SpritePhysics SpriteGraph SpriteFormats SpriteText SpriteSDL \
 	SpriteAudio
 
 # Loading the FreeTypeSwift and HarfBuzzSwift modules loads their C modules,
