@@ -1,0 +1,36 @@
+From 082f7d413b1df98bf65754e5f3d098fef058d829 Mon Sep 17 00:00:00 2001
+From: Alsey Coleman Miller
+Date: Thu, 3 Dec 2026 09:37:45 -0500
+Subject: [PATCH 4/4] Add a Linux OpenGLES target
+
+The only OpenGLES target, pi4-opengles.cmake, points Boost and SDL2 at
+a Windows cross-compile tree. Add linux-opengles.cmake for systems with
+OpenGLES 2 and no desktop OpenGL; pass -DTARGET=linux-opengles.cmake.
+---
+ cmake/linux-opengles.cmake | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+ create mode 100644 cmake/linux-opengles.cmake
+
+diff --git a/cmake/linux-opengles.cmake b/cmake/linux-opengles.cmake
+new file mode 100644
+index 0000000..64db6f0
+--- /dev/null
++++ b/cmake/linux-opengles.cmake
+@@ -0,0 +1,14 @@
++# -----------------------------------------------------------------------------
++# CannonBall Linux OpenGLES Setup
++#
++# For systems with OpenGLES 2 but no desktop OpenGL. Boost and SDL2 are found
++# through the usual CMake search paths.
++# -----------------------------------------------------------------------------
++
++# Use OpenGLES for rendering.
++set(OPENGLES 1)
++
++# Platform Specific Libraries
++set(platform_link_libs
++    GLESv2
++)
+-- 
+2.47.3
+
