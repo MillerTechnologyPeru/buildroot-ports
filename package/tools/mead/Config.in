@@ -1,6 +1,6 @@
 config BR2_PACKAGE_MEAD
 	bool "mead"
-	depends on BR2_aarch64 || BR2_x86_64
+	depends on BR2_aarch64 # loads arm64 Android libraries
 	depends on BR2_PACKAGE_SWIFT
 	select BR2_PACKAGE_SWIFT_FOUNDATION
 	select BR2_PACKAGE_WAYLAND
@@ -13,8 +13,6 @@ config BR2_PACKAGE_MEAD
 	  a JVM of its own (and optionally ART), the display and input
 	  through SDL3.
 
-	  It loads arm64 Android libraries only: on x86_64 it builds and
-	  installs, but has nothing it can load until it learns x86_64
-	  Android's.
+	  arm64 only: it loads arm64 Android libraries.
 
 	  https://github.com/MillerTechnologyPeru/Mead
