@@ -1,13 +1,29 @@
 diff --git a/code/qcommon/q_shared.h b/code/qcommon/q_shared.h
-index d7ede8af29..5ec9749995 100644
+index 1877a42..5c0dba9 100644
 --- a/code/qcommon/q_shared.h
 +++ b/code/qcommon/q_shared.h
-@@ -46,7 +46,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+@@ -44,7 +44,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
    #define BASEGAME					"baseq3"
    #define CLIENT_WINDOW_TITLE		"ioquake3"
    #define CLIENT_WINDOW_MIN_TITLE	"ioq3"
--  #define HOMEPATH_NAME_UNIX		".q3a"
-+  #define HOMEPATH_NAME_UNIX		"/configs/ioquake3"
-   #define HOMEPATH_NAME_WIN			"Quake3"
-   #define HOMEPATH_NAME_MACOSX		HOMEPATH_NAME_WIN
-   #define STEAMPATH_NAME			"Quake 3 Arena"
+-  #define HOMEPATH_NAME_UNIX_LEGACY	".q3a"
++  #define HOMEPATH_NAME_UNIX_LEGACY	"/configs/ioquake3"
+   #define HOMEPATH_NAME				"Quake3"
+   #define GAMENAME_FOR_MASTER		"Quake3Arena"
+   #define CINEMATICS_LOGO		"idlogo.RoQ"
+diff --git a/code/sys/sys_unix.c b/code/sys/sys_unix.c
+index 2ed5f1b..8fc3f4e 100644
+--- a/code/sys/sys_unix.c
++++ b/code/sys/sys_unix.c
+@@ -384,6 +384,11 @@ Sys_ShouldUseLegacyHomePath
+ */
+ static qboolean Sys_ShouldUseLegacyHomePath(void)
+ {
++	// Keep all config, data and state files together in the single
++	// $HOME/configs/ioquake3 directory; never split them into the XDG
++	// directories or ask to migrate
++	return qtrue;
++
+ 	if( access( Sys_HomeConfigPath( ), F_OK ) == 0 )
+ 	{
+ 		// If the XDG config directory exists, prefer XDG layout, regardless
