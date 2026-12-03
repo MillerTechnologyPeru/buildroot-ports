@@ -1,0 +1,3 @@
+# Locally computed after a cargo vendor
+sha256  59dddb113ef20a540299e46ccf8a45ca1f195290665e6e56afbd83c75a812f26  inputplumber-0.82.0-cargo6.tar.gz
+sha256  e57f1c320b8cf8798a7d2ff83a6f9e06a33a03585f6e065fea97f1d86db84052  LICENSE
