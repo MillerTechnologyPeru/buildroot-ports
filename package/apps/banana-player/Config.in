@@ -1,0 +1,26 @@
+config BR2_PACKAGE_BANANA_PLAYER
+	bool "banana-player"
+	depends on BR2_PACKAGE_MPV
+	depends on BR2_PACKAGE_HAS_LIBGLES
+	select BR2_PACKAGE_SDL2
+	select BR2_PACKAGE_SDL2_OPENGLES
+	select BR2_PACKAGE_SDL2_TTF
+	select BR2_PACKAGE_FFMPEG
+	select BR2_PACKAGE_FFMPEG_SWSCALE
+	select BR2_PACKAGE_ZLIB
+	select BR2_PACKAGE_OPENSSL
+	select BR2_PACKAGE_LIBCURL
+	select BR2_PACKAGE_JPEG
+	select BR2_PACKAGE_LIBPNG
+	help
+	  Banana Player, a dual-screen media player made for the
+	  Anbernic RG DS: films, music, photos, comics and books on two
+	  panels, with a web dashboard. It draws with OpenGL ES through
+	  SDL2 and plays through libmpv, on KMS or under Sway.
+
+	  Started from the Ports list, as "Banana Player".
+
+	  https://github.com/tonywei92/banana-player
+
+comment "banana-player needs mpv and OpenGL ES"
+	depends on !BR2_PACKAGE_MPV || !BR2_PACKAGE_HAS_LIBGLES
