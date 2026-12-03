@@ -60,18 +60,34 @@
 #   --br-output DIR    where the per-arch Buildroot trees go (default:
 #              <swift-linux>/output). Two per architecture: bundle-<arch>
 #              builds the package, bundle-<arch>-baseline is only configured.
-#   --pack     also pack a plain squashfs image next to the bundle. Offset 0,
-#              not the spec's self-executing polyglot: es-squashfs mounts with
-#              "mount -o loop,ro" and no offset, so an offset image would not
-#              mount on the device at all.
+#   --mode M   build the recipe this way (clang or buildroot), overriding its
+#              APP_MODE. In buildroot mode APP_PACKAGE defaults to the recipe's
+#              name, so any port with a Buildroot package can be bundled.
+#   --br-tree DIR      the Buildroot tree to build in (buildroot mode, one
+#              architecture), instead of <br-output>/bundle-<arch>; the
+#              baseline is configured beside it, in DIR-baseline. CI passes a
+#              tree seeded from the toolchain release, so only the package
+#              and its dependencies compile.
+#   --merge    the arguments are bundle directories (<id>.app) built for
+#              different architectures, e.g. by separate CI jobs: they are
+#              combined into <out>/<id>.app, and packed with --pack.
+#   --pack     also pack the bundle into a self-executing squashfs image,
+#              <id>.app.squashfs (format section 7.2): a shell header in its
+#              first 4096 bytes and the filesystem after it, so it runs from a
+#              shell like an AppImage and mounts in the frontend's Apps group,
+#              whose es-squashfs looks for the header and mounts past it.
 set -eu
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 RECIPE=""; ARCHES=""; SDK="swift-linux"; OUT=""; PACK=0
 SWIFT_LINUX=""; BUILDROOT_DIR=""; BR_OUTPUT=""
+MODE=""; BR_TREE=""; MERGE=0; MERGE_DIRS=""
 while [ $# -gt 0 ]; do
 	case "$1" in
+		--mode) MODE="$2"; shift 2 ;;
+		--br-tree) BR_TREE="$2"; shift 2 ;;
+		--merge) MERGE=1; shift ;;
 		--arch) ARCHES="$2"; shift 2 ;;
 		--sdk) SDK="$2"; shift 2 ;;
 		--out) OUT="$2"; shift 2 ;;
@@ -81,16 +97,110 @@ while [ $# -gt 0 ]; do
 		--br-output) BR_OUTPUT="$2"; shift 2 ;;
 		-h|--help) grep '^#' "$0" | sed 's/^# \?//'; exit 0 ;;
 		-*) echo "unknown arg: $1" >&2; exit 1 ;;
-		*) [ -z "$RECIPE" ] || { echo "error: one recipe at a time" >&2; exit 1; }
-		   RECIPE="$1"; shift ;;
+		*) if [ "$MERGE" = 1 ]; then
+			MERGE_DIRS="$MERGE_DIRS
+$1"
+		   else
+			[ -z "$RECIPE" ] || { echo "error: one recipe at a time" >&2; exit 1; }
+			RECIPE="$1"
+		   fi
+		   shift ;;
 	esac
 done
 
+OUT="${OUT:-$REPO_DIR/output/apps}"
+command -v jq >/dev/null || { echo "error: jq is required" >&2; exit 1; }
+
+# Architectures in the manifest's order, best first: the launcher takes the
+# first it can run, so a native slot precedes one needing a translator.
+# ppc is this distribution's addition to the format's list, for the
+# PowerPC Macs.
+ARCH_ORDER="arm64 x86_64 armv7 i386 ppc"
+
+# pack_bundle <bundle-dir> <image>
+# The self-executing image of format section 7.2: mksquashfs at offset 4096,
+# then a #!/bin/sh header written over the zeroed start. The header mounts
+# the image (es-squashfs on this distribution, else squashfuse, else a loop
+# mount as root) and runs its run.sh.
+pack_bundle() {
+	_b="$1"; _img="$2"
+	command -v mksquashfs >/dev/null 2>&1 ||
+		{ echo "warning: mksquashfs not found; bundle directory is complete" >&2; return 0; }
+	rm -f "$_img"
+	echo "==> Packing $_img"
+	# zstd: the kernel mounts it (CONFIG_SQUASHFS_ZSTD, enabled with the
+	# frontend) and it beats gzip on both size and decompression.
+	# -no-xattrs: a macOS host tags files with com.apple.provenance, which
+	# has no meaning on the device and which mksquashfs warns about.
+	mksquashfs "$_b" "$_img" -comp zstd -all-root -noappend -no-xattrs -quiet -offset 4096
+	_hdr="$(mktemp)"
+	cat > "$_hdr" <<'HEADER'
+#!/bin/sh
+# Self-executing AppRuntime bundle: a squashfs image starting at byte 4096,
+# behind this header. Mounts itself read-only and runs the bundle's run.sh.
+set -u
+self=$(readlink -f "$0") || exit 1
+name=$(basename "$self" .squashfs)
+if [ -x /usr/bin/es-squashfs ]; then
+	dir=/run/es-squash/self-$$-${name}
+	/usr/bin/es-squashfs mount "$self" "$dir" || exit 1
+	trap '/usr/bin/es-squashfs umount "$dir"' EXIT INT TERM
+elif command -v squashfuse >/dev/null 2>&1; then
+	dir=$(mktemp -d "${TMPDIR:-/tmp}/${name}.XXXXXX") || exit 1
+	squashfuse -o offset=4096 "$self" "$dir" || { rmdir "$dir"; exit 1; }
+	trap 'fusermount -u "$dir" 2>/dev/null || umount "$dir"; rmdir "$dir"' EXIT INT TERM
+elif [ "$(id -u)" = 0 ]; then
+	dir=$(mktemp -d "${TMPDIR:-/tmp}/${name}.XXXXXX") || exit 1
+	mount -t squashfs -o loop,ro,offset=4096 "$self" "$dir" || { rmdir "$dir"; exit 1; }
+	trap 'umount "$dir"; rmdir "$dir"' EXIT INT TERM
+else
+	echo "$name: cannot mount myself: no es-squashfs or squashfuse, and not root" >&2
+	exit 1
+fi
+"$dir/run.sh" "$@"
+status=$?
+exit $status
+HEADER
+	_size=$(wc -c < "$_hdr")
+	[ "$_size" -lt 4096 ] || { echo "error: self-mount header is $_size bytes, over 4096" >&2; rm -f "$_hdr"; return 1; }
+	dd if="$_hdr" of="$_img" conv=notrunc status=none
+	rm -f "$_hdr"
+	chmod 755 "$_img"
+}
+
+# --merge: per-architecture bundles of the same app into one. Their
+# resources and run.sh are the same; bin/, lib/ and prefix/ are per
+# architecture and are unioned, and the manifest lists every architecture.
+if [ "$MERGE" = 1 ]; then
+	first=""; id=""
+	printf '%s\n' "$MERGE_DIRS" | sed '/^$/d' > "${TMPDIR:-/tmp}/merge.$$"
+	while IFS= read -r d; do
+		[ -f "$d/manifest.json" ] || { echo "error: $d has no manifest.json" >&2; exit 1; }
+		did=$(jq -r .id "$d/manifest.json")
+		if [ -z "$first" ]; then
+			first="$d"; id="$did"
+			rm -rf "$OUT/$id.app"; mkdir -p "$OUT/$id.app"
+		fi
+		[ "$did" = "$id" ] || { echo "error: $d is $did, not $id" >&2; exit 1; }
+		echo "==> merging $d ($(jq -r '.architectures | join(" ")' "$d/manifest.json"))"
+		cp -a "$d/." "$OUT/$id.app/"
+	done < "${TMPDIR:-/tmp}/merge.$$"
+	rm -f "${TMPDIR:-/tmp}/merge.$$"
+	[ -n "$id" ] || { echo "error: --merge given no bundles" >&2; exit 1; }
+	have=""
+	for a in $ARCH_ORDER; do
+		[ -e "$OUT/$id.app/bin/$a" ] && have="$have $a"
+	done
+	jq --argjson a "$(printf '%s\n' $have | jq -R . | jq -s .)" '.architectures = $a' \
+		"$first/manifest.json" > "$OUT/$id.app/manifest.json"
+	echo "architectures:$have"
+	[ "$PACK" = 1 ] && pack_bundle "$OUT/$id.app" "$OUT/$id.app.squashfs"
+	echo "bundle    : $OUT/$id.app"
+	exit 0
+fi
+
 [ -n "$RECIPE" ] || { echo "error: no recipe given (try: $(basename "$0") ccleste)" >&2; exit 1; }
 ARCHES="${ARCHES:-arm64 x86_64 armv7 i386}"
-OUT="${OUT:-$REPO_DIR/output/apps}"
-
-command -v jq >/dev/null || { echo "error: jq is required" >&2; exit 1; }
 
 # The triples the SDK bundles are keyed by (util/make-swift-sdk.sh).
 triple_for_arch() {
@@ -99,10 +209,12 @@ triple_for_arch() {
 		x86_64|amd64)  echo "x86_64-unknown-linux-gnu" ;;
 		armv7|arm)     echo "armv7-unknown-linux-gnueabihf" ;;
 		i386|i686)     echo "i686-unknown-linux-gnu" ;;
+		ppc|powerpc)   echo "powerpc-unknown-linux-gnu" ;;
 		*) return 1 ;;
 	esac
 }
 
+setup_clang() {
 # clang from PATH, or next to swiftc (Swift toolchains ship clang and lld).
 CLANG="${CLANG:-$(command -v clang || true)}"
 if [ -z "$CLANG" ] && command -v swiftc >/dev/null; then
@@ -148,6 +260,7 @@ sysroot_for_triple() {
 		*)  echo "$(cd "$(dirname "$SDK_JSON")/$rel" && pwd)" ;;
 	esac
 }
+}
 
 # A recipe defines the metadata and the per-architecture build, and lives with
 # the rest of its package (package/<category>/<pkg>/<pkg>.bundle.sh) so a port's
@@ -166,13 +279,18 @@ fi
 APP_CAPABILITIES=""; APP_RUN_ENV=""; APP_MODE="clang"; APP_PACKAGE=""
 # shellcheck source=/dev/null
 . "$RECIPE_FILE"
+[ -n "$MODE" ] && APP_MODE="$MODE"
+if [ "$APP_MODE" = buildroot ] && [ -z "$APP_PACKAGE" ]; then
+	APP_PACKAGE="$(basename "$RECIPE_FILE" .bundle.sh)"
+fi
 for v in APP_ID APP_NAME APP_DESCRIPTION APP_EXECUTABLE APP_VERSION APP_BUILD; do
 	eval "[ -n \"\${$v:-}\" ]" || { echo "error: $RECIPE_FILE sets no $v" >&2; exit 1; }
 done
 case "$APP_MODE" in
 	clang)
 		command -v app_build >/dev/null ||
-			{ echo "error: $RECIPE_FILE defines no app_build" >&2; exit 1; } ;;
+			{ echo "error: $RECIPE_FILE defines no app_build" >&2; exit 1; }
+		setup_clang ;;
 	buildroot)
 		[ -n "$APP_PACKAGE" ] ||
 			{ echo "error: $RECIPE_FILE sets APP_MODE=buildroot but no APP_PACKAGE" >&2; exit 1; }
@@ -186,7 +304,11 @@ case "$APP_MODE" in
 		done
 		# Buildroot does not build on macOS; say so here rather than 40 minutes in.
 		[ "$(uname -s)" = Linux ] ||
-			{ echo "error: buildroot mode needs Linux (use the CONTAINER=1 build environment)" >&2; exit 1; } ;;
+			{ echo "error: buildroot mode needs Linux (use the CONTAINER=1 build environment)" >&2; exit 1; }
+		if [ -n "$BR_TREE" ] && [ "$(echo $ARCHES | wc -w)" != 1 ]; then
+			echo "error: --br-tree builds one architecture; give one with --arch" >&2; exit 1
+		fi
+		CLANG="<none, buildroot mode>"; STRIP="" ;;
 	*) echo "error: unknown APP_MODE '$APP_MODE' (clang or buildroot)" >&2; exit 1 ;;
 esac
 
@@ -209,8 +331,8 @@ br_package_set() {
 build_arch_buildroot() {
 	arch="$1"
 	wa="$WORK/$arch"; mkdir -p "$wa"
-	O="$BR_OUTPUT/bundle-$arch"
-	OB="$BR_OUTPUT/bundle-$arch-baseline"
+	O="${BR_TREE:-$BR_OUTPUT/bundle-$arch}"
+	OB="$O-baseline"
 	EXT="$SWIFT_LINUX/swift:$REPO_DIR:$SWIFT_LINUX/external"
 
 	"$SWIFT_LINUX/generate-config.sh" --arch "$arch" --profile image \
@@ -230,8 +352,10 @@ build_arch_buildroot() {
 	grep -q "^$sym=y" "$O/.config" ||
 		{ echo "error: $sym is not enabled in $O/.config - unmet Config.in dependency?" >&2; return 1; }
 
-	echo "    building (this is a Buildroot build; expect it to be long)"
-	make -C "$BUILDROOT_DIR" O="$O" BR2_EXTERNAL="$EXT"
+	# The package and its dependencies only: nothing else in the tree goes
+	# into the bundle, and a whole image is hours more.
+	echo "    building $APP_PACKAGE and its dependencies"
+	make -C "$BUILDROOT_DIR" O="$O" BR2_EXTERNAL="$EXT" "$APP_PACKAGE"
 
 	br_package_set "$OB" > "$wa/baseline.pkgs"
 	br_package_set "$O"  > "$wa/app.pkgs"
@@ -371,7 +495,7 @@ fi
 # translator.
 echo "==> Writing manifest.json"
 arch_json=""
-for arch in arm64 x86_64 armv7 i386; do
+for arch in $ARCH_ORDER; do
 	case " $BUILT " in *" $arch "*) arch_json="$arch_json${arch_json:+, }\"$arch\"" ;; esac
 done
 caps_json=""
@@ -455,26 +579,16 @@ case "\$(uname -m)" in
 	i386|i486|i586|i686)
 		run i386
 		;;
+	ppc|ppc7400|ppc7450)
+		run ppc
+		;;
 esac
 echo "run.sh: no runnable binary for \$(uname -m)" >&2
 exit 1
 EOF
 chmod 755 "$BUNDLE/run.sh"
 
-if [ "$PACK" = 1 ]; then
-	if command -v mksquashfs >/dev/null 2>&1; then
-		IMAGE="$OUT/$APP_ID.app.squashfs"
-		rm -f "$IMAGE"
-		echo "==> Packing $IMAGE"
-		# zstd: the kernel mounts it (CONFIG_SQUASHFS_ZSTD, enabled with the
-		# frontend) and it beats gzip on both size and decompression.
-		# -no-xattrs: a macOS host tags files with com.apple.provenance, which
-		# has no meaning on the device and which mksquashfs warns about.
-		mksquashfs "$BUNDLE" "$IMAGE" -comp zstd -all-root -noappend -no-xattrs -quiet
-	else
-		echo "warning: mksquashfs not found; bundle directory is complete" >&2
-	fi
-fi
+[ "$PACK" = 1 ] && pack_bundle "$BUNDLE" "$OUT/$APP_ID.app.squashfs"
 
 echo "bundle    : $BUNDLE"
 echo "arches    :$BUILT"
