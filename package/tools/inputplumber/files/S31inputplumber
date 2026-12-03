@@ -1,0 +1,33 @@
+#!/bin/sh
+#
+# inputplumber - combine a handheld's input devices into one virtual gamepad.
+#
+# After udev's coldplug, so the devices it combines exist, and S30dbus-daemon,
+# whose system bus it registers on; before the session, so the frontend only
+# ever sees the combined gamepad. It runs in the foreground, as systemd's unit
+# does; start-stop-daemon backgrounds it and keeps its pidfile.
+
+DAEMON=/usr/bin/inputplumber
+PIDFILE=/run/inputplumber.pid
+
+case "$1" in
+	start)
+		printf 'Starting inputplumber: '
+		start-stop-daemon -S -q -b -m -p "$PIDFILE" -x "$DAEMON" \
+			&& echo OK || echo FAIL
+		;;
+	stop)
+		printf 'Stopping inputplumber: '
+		start-stop-daemon -K -q -p "$PIDFILE" && echo OK || echo FAIL
+		rm -f "$PIDFILE"
+		;;
+	restart|reload)
+		"$0" stop
+		sleep 1
+		"$0" start
+		;;
+	*)
+		echo "Usage: $0 {start|stop|restart}"
+		exit 1
+		;;
+esac
