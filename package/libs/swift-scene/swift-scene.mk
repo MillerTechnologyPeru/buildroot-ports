@@ -5,18 +5,23 @@
 ################################################################################
 
 # Upstream has no releases; this is master.
-SWIFT_SCENE_VERSION = 936cb218e58c70d9225cfdfbfc596032c4144934
+SWIFT_SCENE_VERSION = 7c410550e988dbd7428a1e8e0da2952c3fa1d881
 SWIFT_SCENE_SITE = $(call github,PureSwift,swift-scene,$(SWIFT_SCENE_VERSION))
 SWIFT_SCENE_LICENSE = MIT, BSD-3-Clause (Quesa-derived parts)
 SWIFT_SCENE_LICENSE_FILES = LICENSE LICENSE-Quesa
 SWIFT_SCENE_DEPENDENCIES = \
 	swift-foundation swift-png swift-jpeg swift-binary-parsing swift-sdl box3d \
-	swift-argument-parser
+	swift-argument-parser swift-freetype swift-fontconfig
 
 SWIFT_SCENE_LIBRARIES = \
 	SceneCore SceneGraph SceneReality SceneFormats SceneUSD SceneUSDKit USDKit \
 	SceneModel SceneModelGraph SceneQuickDraw3D SceneSCN SceneKit ScenePhysics \
-	SceneSCNPhysics SceneSDL
+	SceneSCNPhysics SceneSDL SceneRealityPhysics SceneRealityText RealityKit
+
+# RealityKit's generated text (SceneRealityText) imports FreeTypeSwift, whose
+# C module includes FreeType's headers from their own directory.
+SWIFT_SCENE_SWIFT_FLAGS = \
+	-Xcc -I$(STAGING_DIR)/usr/include/freetype2
 
 # ScenePhysics imports CBox3D, which the project installs in the resource
 # directory.
@@ -25,6 +30,7 @@ SWIFT_SCENE_C_MODULES = CBox3D
 SWIFT_SCENE_CONF_OPTS = \
 	-DSCENE_BUILD_PHYSICS=ON \
 	-DSCENE_BUILD_SDL=ON \
+	-DSCENE_BUILD_TEXT=ON \
 	-DSCENE_BUILD_TOOLS=$(if $(BR2_PACKAGE_SWIFT_SCENE_TOOLS),ON,OFF) \
 	-DSCENE_BUILD_QUICKDRAW3D=$(if $(BR2_PACKAGE_SWIFT_SCENE_QUICKDRAW3D),ON,OFF)
 
