@@ -1,9 +1,13 @@
 config BR2_PACKAGE_OPENJAZZ
 	bool "openjazz"
 	depends on BR2_INSTALL_LIBSTDCPP
-	select BR2_PACKAGE_SDL12_COMPAT
+	depends on !BR2_STATIC_LIBS # sdl2
+	select BR2_PACKAGE_SDL2
 	help
 	  OpenJazz
 	  is a free, open-source version of the classic Jazz Jackrabbit games.
 
 	  https://github.com/AlisterT/openjazz
+
+comment "openjazz needs a toolchain w/ C++, dynamic library"
+	depends on !BR2_INSTALL_LIBSTDCPP || BR2_STATIC_LIBS
