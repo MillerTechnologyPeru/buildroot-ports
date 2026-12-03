@@ -34,6 +34,11 @@ if [ ! -x "${PM_DIR}/PortMaster.sh" ]; then
 	chmod -R +x "${PM_DIR}" 2>/dev/null || true
 fi
 
+# PySDL2, which PortMaster's GUI draws with, finds SDL2 through
+# ctypes.util.find_library, which has neither an ldconfig cache nor a
+# compiler to search with here: name the directory instead.
+export PYSDL2_DLL_PATH="${PYSDL2_DLL_PATH:-/usr/lib}"
+
 # PortMaster.sh writes to its own directory and expects to run from there.
 cd "${PM_DIR}"
 exec bash ./PortMaster.sh "$@"
