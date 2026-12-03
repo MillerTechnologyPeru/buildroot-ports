@@ -1,0 +1,17 @@
+config BR2_PACKAGE_LIBRETRO_MELONDS_DS
+	bool "libretro-melonds-ds"
+	depends on BR2_PACKAGE_RETROARCH
+	depends on BR2_PACKAGE_HAS_LIBGL
+	depends on BR2_aarch64 || BR2_x86_64 || BR2_arm # little-endian
+	depends on BR2_INSTALL_LIBSTDCPP
+	depends on BR2_TOOLCHAIN_HAS_THREADS
+	depends on BR2_TOOLCHAIN_GCC_AT_LEAST_10
+	help
+	  melonDS DS libretro core: Nintendo DS (and DSi) emulation,
+	  melonDS remade for libretro, with the touchscreen as a pointer
+	  and both screens laid out in one window. Built as upstream
+	  builds it: the OpenGL renderer (desktop OpenGL; the threaded
+	  software renderer where RetroArch runs OpenGL ES) and, on
+	  arm64 and x86_64, melonDS's JIT.
+
+	  https://github.com/JesseTG/melonds-ds
