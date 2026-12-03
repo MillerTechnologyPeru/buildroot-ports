@@ -1,0 +1,66 @@
+config BR2_PACKAGE_MESA3D_LEGACY
+	bool "mesa3d-legacy"
+	depends on !BR2_PACKAGE_MESA3D # both provide libGL, EGL, GLES, GBM
+	depends on !BR2_PACKAGE_LIBGLVND
+	depends on BR2_PACKAGE_XORG7 # GLX
+	depends on BR2_INSTALL_LIBSTDCPP
+	depends on !BR2_STATIC_LIBS
+	depends on BR2_TOOLCHAIN_HAS_SYNC_1
+	depends on BR2_TOOLCHAIN_HAS_THREADS_NPTL
+	select BR2_PACKAGE_EXPAT
+	select BR2_PACKAGE_LIBDRM
+	select BR2_PACKAGE_LIBDRM_RADEON
+	select BR2_PACKAGE_ZLIB
+	select BR2_PACKAGE_XLIB_LIBX11
+	select BR2_PACKAGE_XLIB_LIBXDAMAGE
+	select BR2_PACKAGE_XLIB_LIBXEXT
+	select BR2_PACKAGE_XLIB_LIBXFIXES
+	select BR2_PACKAGE_XLIB_LIBXRANDR
+	select BR2_PACKAGE_XLIB_LIBXSHMFENCE
+	select BR2_PACKAGE_XLIB_LIBXXF86VM
+	select BR2_PACKAGE_LIBXCB
+	select BR2_PACKAGE_WAYLAND_PROTOCOLS if BR2_PACKAGE_WAYLAND
+	select BR2_PACKAGE_HAS_LIBGL
+	select BR2_PACKAGE_HAS_LIBEGL
+	select BR2_PACKAGE_HAS_LIBGLES
+	select BR2_PACKAGE_HAS_LIBGBM
+	select BR2_PACKAGE_LIBGBM_HAS_FEATURE_FORMAT_MODIFIER_PLANE_COUNT
+	select BR2_PACKAGE_LIBGBM_HAS_FEATURE_DMA_BUF
+	help
+	  Mesa 21.3, the last release with the classic DRI drivers, in
+	  place of Buildroot's current Mesa, for GPUs current Mesa no
+	  longer drives: ATI's Radeon 7000-7500 (r100) and 8500-9250
+	  (r200), which do OpenGL 1.3 in hardware. It also builds the
+	  r300 Gallium driver (Radeon 9500-X1950) and softpipe, so one
+	  image runs on both families.
+
+	  GLX through DRI2 under a real X.org server with the radeon
+	  driver (xf86-video-ati). The classic drivers have no GLES 2,
+	  so a wlroots or Xwayland desktop on them renders in software.
+
+	  No LLVM: Mesa 21.3 does not build against Buildroot's LLVM, so
+	  there is no llvmpipe, only softpipe.
+
+	  https://docs.mesa3d.org/amber.html
+
+if BR2_PACKAGE_MESA3D_LEGACY
+
+config BR2_PACKAGE_PROVIDES_LIBGL
+	default "mesa3d-legacy"
+
+config BR2_PACKAGE_PROVIDES_LIBEGL
+	default "mesa3d-legacy"
+
+config BR2_PACKAGE_PROVIDES_LIBGLES
+	default "mesa3d-legacy"
+
+config BR2_PACKAGE_PROVIDES_LIBGBM
+	default "mesa3d-legacy"
+
+endif
+
+comment "mesa3d-legacy needs X.org, a toolchain w/ C++, NPTL, dynamic library, and no mesa3d or libglvnd"
+	depends on BR2_TOOLCHAIN_HAS_SYNC_1
+	depends on !BR2_PACKAGE_XORG7 || !BR2_INSTALL_LIBSTDCPP || \
+		!BR2_TOOLCHAIN_HAS_THREADS_NPTL || BR2_STATIC_LIBS || \
+		BR2_PACKAGE_MESA3D || BR2_PACKAGE_LIBGLVND
