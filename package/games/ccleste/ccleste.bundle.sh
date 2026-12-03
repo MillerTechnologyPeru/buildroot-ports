@@ -34,7 +34,10 @@ CCLESTE_TAG="v1.4.0"
 # es-launch exports XDG_DATA_HOME=/data/saves.
 APP_RUN_ENV='CFG_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/ccleste"
 mkdir -p "$CFG_DIR" 2>/dev/null || true
-export CCLESTE_INPUT_CFG_PATH="$CFG_DIR/input-cfg.txt"'
+export CCLESTE_INPUT_CFG_PATH="$CFG_DIR/input-cfg.txt"
+# Built by Buildroot (--mode buildroot), the game has the image'"'"'s
+# /usr/share/ccleste/data compiled in; its data is data/ here.
+export CCLESTE_DATA_DIR=data'
 
 app_fetch() {
 	src="$1"
