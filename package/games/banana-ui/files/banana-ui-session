@@ -1,0 +1,24 @@
+#!/bin/sh
+# banana-ui for the length of the console session on tty1, in place of
+# Sway (/etc/profile.d/sway.sh starts this when banana-ui is installed).
+# Its log, the last two runs, goes to the data partition, where it can be
+# read from a computer.
+#
+# The menu keeps its state in /data/banana (settings, the user's themes,
+# box art) and finds games in /data/roms, the folders EmulationStation
+# uses. Kernel parameters: banana.top=<connector> names the top panel's
+# connector, banana.touch=<device> the bottom panel's touchscreen, for a
+# display other than the RG DS's.
+LOG=/data/banana/logs/banana-ui.log
+mkdir -p /data/banana/logs 2>/dev/null || LOG="${XDG_RUNTIME_DIR:-/tmp}/banana-ui.log"
+for a in $(cat /proc/cmdline); do
+	case $a in
+	banana.top=*) export BANANA_TOP="${a#*=}" ;;
+	banana.touch=*) export BANANA_TOUCH="${a#*=}" ;;
+	esac
+done
+[ -f "$LOG" ] && mv -f "$LOG" "$LOG.1"
+# Games run through RetroArch's KMS driver while the menu has handed the
+# panels over: no Wayland or X display to find.
+unset WAYLAND_DISPLAY DISPLAY
+exec /usr/bin/banana-ui >> "$LOG" 2>&1
