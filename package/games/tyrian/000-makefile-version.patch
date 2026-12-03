@@ -1,8 +1,10 @@
---- a/Makefile	2022-03-18 08:13:57.000000000 +0100
-+++ b/Makefile	2022-07-19 15:50:53.625083799 +0200
-@@ -20,7 +20,7 @@
- INSTALL ?= install
+diff --git a/Makefile b/Makefile
+index 62fb03c..c3aa36d 100644
+--- a/Makefile
++++ b/Makefile
+@@ -22,7 +22,7 @@ INSTALL ?= install
  PKG_CONFIG ?= pkg-config
+ WINDRES ?= windres
  
 -VCS_IDREV ?= (git describe --tags || git rev-parse --short HEAD)
 +VCS_IDREV ?= 2.1
