@@ -3,8 +3,8 @@
 # TYRIAN
 #
 ################################################################################
-# Version: Commits from Nov 23, 2022
-TYRIAN_VERSION = v2.1.20221123
+# Version: Release v2.1.20260913
+TYRIAN_VERSION = v2.1.20260913
 TYRIAN_SITE = $(call github,opentyrian,opentyrian,$(TYRIAN_VERSION))
 
 TYRIAN_DEPENDENCIES = sdl2 sdl2_net
