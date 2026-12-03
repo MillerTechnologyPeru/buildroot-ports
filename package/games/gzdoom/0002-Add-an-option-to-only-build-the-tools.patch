@@ -1,4 +1,4 @@
-From 5663c1b276a69a9a4506013113f7a48f94606bfa Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Gleb Mazovetskiy <glex.spb@gmail.com>
 Date: Mon, 7 Nov 2022 14:32:21 +0000
 Subject: [PATCH] Add an option to only build the tools
@@ -6,14 +6,14 @@ Subject: [PATCH] Add an option to only build the tools
 This is useful when cross-compiling.
 Rather than building all of gzdoom for host, only configure and build the CROSS_EXPORTS tools.
 ---
- CMakeLists.txt | 139 ++++++++++++++++++++++++++-----------------------
- 1 file changed, 75 insertions(+), 64 deletions(-)
+ CMakeLists.txt | 171 ++++++++++++++++++++++++++-----------------------
+ 1 file changed, 92 insertions(+), 79 deletions(-)
 
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index c0b8ac9df..17407e954 100644
+index 8a1becd..db2348c 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -52,6 +52,8 @@ list( APPEND CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake )
+@@ -53,6 +53,8 @@ list( APPEND CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake )
  include( FindPackageHandleStandardArgs )
  
  # Support cross compiling
@@ -22,41 +22,77 @@ index c0b8ac9df..17407e954 100644
  option( FORCE_CROSSCOMPILE "Turn on cross compiling." NO )
  if( FORCE_CROSSCOMPILE )
  	set( CMAKE_CROSSCOMPILING TRUE )
-@@ -231,6 +231,10 @@ if (NOT WebP_FOUND)
- 	add_library(WebP::webpdemux ALIAS PkgConfig::libwebpdemux)
- 	add_library(WebP::libwebpmux ALIAS PkgConfig::libwebpmux)
- endif()
+@@ -215,12 +217,14 @@ endmacro()
+ option( NO_OPENAL "Disable OpenAL sound support" OFF )
+ 
+ find_package( BZip2 )
+-find_package( VPX )
+-if (NOT FORCE_INTERNAL_CPPDAP)
+-	find_package( cppdap CONFIG )
+-endif()
+-if (NOT FORCE_INTERNAL_ZMUSIC)
+-	find_package( ZMusic )
 +if(NOT TOOLS_ONLY)
-+	find_package( JPEG )
 +	find_package( VPX )
-+endif()
++	if (NOT FORCE_INTERNAL_CPPDAP)
++		find_package( cppdap CONFIG )
++	endif()
++	if (NOT FORCE_INTERNAL_ZMUSIC)
++		find_package( ZMusic )
++	endif()
+ endif()
  
  include( TargetArch )
+@@ -351,44 +355,46 @@ option(FORCE_INTERNAL_CPPDAP "Use internal cppdap" ON)
  
-@@ -354,15 +358,6 @@ option(FORCE_INTERNAL_BZIP2 "Use internal bzip2")
- option(FORCE_INTERNAL_ASMJIT "Use internal asmjit" ON)
  mark_as_advanced( FORCE_INTERNAL_ASMJIT )
  
 -if (HAVE_VULKAN)
 -	add_subdirectory( libraries/ZVulkan )
 -endif()
++if(NOT TOOLS_ONLY)
++	if (HAVE_VULKAN)
++		add_subdirectory( libraries/ZVulkan )
++	endif()
+ 
+-set(ZWIDGET_BUILD_EXAMPLE OFF CACHE INTERNAL "" FORCE)
+-add_subdirectory( libraries/ZWidget )
+-
+-add_subdirectory( libraries/webp )
 -
 -add_subdirectory( libraries/discordrpc EXCLUDE_FROM_ALL )
 -set( DRPC_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/libraries/discordrpc/include" )
 -set( DRPC_LIBRARIES discord-rpc )
 -set( DRPC_LIBRARY discord-rpc )
 -
- if( ZLIB_FOUND AND NOT FORCE_INTERNAL_ZLIB )
- 	message( STATUS "Using system zlib, includes found at ${ZLIB_INCLUDE_DIR}" )
- else()
-@@ -423,6 +381,57 @@ endif()
- 
- set( LZMA_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/libraries/lzma/C" )
- 
-+if(NOT TOOLS_ONLY)
-+	if (HAVE_VULKAN)
-+		add_subdirectory( libraries/ZVulkan )
-+	endif()
+-if( HAVE_VM_JIT AND UNIX )
+-	check_symbol_exists( "backtrace" "execinfo.h" HAVE_BACKTRACE )
+-	if( NOT HAVE_BACKTRACE )
+-		set( CMAKE_REQUIRED_FLAGS "-lexecinfo" )
+-		check_symbol_exists( "backtrace" "execinfo.h" HAVE_LIBEXECINFO )
+-		if( HAVE_LIBEXECINFO )
+-			set( ALL_C_FLAGS "${ALL_C_FLAGS} -lexecinfo" )
+-		else( HAVE_LIBEXECINFO )
+-			set( HAVE_VM_JIT NO )
+-		endif( HAVE_LIBEXECINFO )
+-		set( CMAKE_REQUIRED_FLAGS )
+-	endif( NOT HAVE_BACKTRACE )
+-endif( HAVE_VM_JIT AND UNIX )
+-
+-if( ${HAVE_VM_JIT} )
+-	if( ASMJIT_FOUND AND NOT FORCE_INTERNAL_ASMJIT )
+-		message( STATUS "Using system asmjit, includes found at ${ASMJIT_INCLUDE_DIR}" )
+-	else()
+-		message( STATUS "Using internal asmjit" )
+-		set( SKIP_INSTALL_ALL TRUE ) # Avoid installing asmjit alongside zdoom
+-		add_subdirectory( libraries/asmjit )
+-		set( ASMJIT_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/libraries/asmjit )
+-		set( ASMJIT_LIBRARIES asmjit )
+-		set( ASMJIT_LIBRARY asmjit )
++	set(ZWIDGET_BUILD_EXAMPLE OFF CACHE INTERNAL "" FORCE)
++	add_subdirectory( libraries/ZWidget )
++
++	add_subdirectory( libraries/webp )
 +
 +	add_subdirectory( libraries/discordrpc EXCLUDE_FROM_ALL )
 +	set( DRPC_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/libraries/discordrpc/include" )
@@ -88,26 +124,62 @@ index c0b8ac9df..17407e954 100644
 +			set( ASMJIT_LIBRARIES asmjit )
 +			set( ASMJIT_LIBRARY asmjit )
 +		endif()
-+	endif()
-+
-+	if( JPEG_FOUND AND NOT FORCE_INTERNAL_JPEG )
-+		message( STATUS "Using system jpeg library, includes found at ${JPEG_INCLUDE_DIR}" )
+ 	endif()
+ endif()
+ 
+@@ -402,28 +408,30 @@ else()
+ 	set( BZIP2_LIBRARY bz2 )
+ endif()
+ 
+-if ( CPPDAP_FOUND AND NOT FORCE_INTERNAL_CPPDAP )
+-	message( STATUS "Using system cppdap library, includes found at ${CPPDAP_INCLUDE_DIR}" )
+-else()
+-	message( STATUS "Using internal cppdap library" )
+-	add_subdirectory( libraries/cppdap )
+-	set( CPPDAP_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/libraries/cppdap" )
+-	set( CPPDAP_LIBRARIES cppdap )
+-	set( CPPDAP_LIBRARY cppdap )
+-	set( CPPDAP_FOUND TRUE )
+-endif()
++if(NOT TOOLS_ONLY)
++	if ( CPPDAP_FOUND AND NOT FORCE_INTERNAL_CPPDAP )
++		message( STATUS "Using system cppdap library, includes found at ${CPPDAP_INCLUDE_DIR}" )
 +	else()
-+		message( STATUS "Using internal jpeg library" )
-+		add_subdirectory( libraries/jpeg )
-+		set( JPEG_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/libraries/jpeg )
-+		set( JPEG_LIBRARIES jpeg )
-+		set( JPEG_LIBRARY jpeg )
++		message( STATUS "Using internal cppdap library" )
++		add_subdirectory( libraries/cppdap )
++		set( CPPDAP_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/libraries/cppdap" )
++		set( CPPDAP_LIBRARIES cppdap )
++		set( CPPDAP_LIBRARY cppdap )
++		set( CPPDAP_FOUND TRUE )
 +	endif()
-+endif()
-+
-+
-+
-+
- if( NOT CMAKE_CROSSCOMPILING )
- 	if( NOT CROSS_EXPORTS )
- 		set( CROSS_EXPORTS "" )
-@@ -430,25 +439,29 @@ if( NOT CMAKE_CROSSCOMPILING )
+ 
+-# ZMUSIC
+-if( ZMUSIC_FOUND AND NOT FORCE_INTERNAL_ZMUSIC )
+-	message( STATUS "Using system zmusic library, includes found at ${ZMUSIC_INCLUDE_DIR}" )
+-	set( ZMUSIC_SYSTEM_INSTALL TRUE )
+-else()
+-	message( STATUS "Using internal zmusic library" )
+-	add_subdirectory( libraries/ZMusic )
+-	set( ZMUSIC_ROOT_PATH "${CMAKE_CURRENT_SOURCE_DIR}/libraries/zmusic" )
+-	set( ZMUSIC_INCLUDE_DIR ${ZMUSIC_ROOT_PATH}/include )
+-	set( ZMUSIC_LIBRARIES zmusic )
+-	set( ZMUSIC_FOUND TRUE )
++	# ZMUSIC
++	if( ZMUSIC_FOUND AND NOT FORCE_INTERNAL_ZMUSIC )
++		message( STATUS "Using system zmusic library, includes found at ${ZMUSIC_INCLUDE_DIR}" )
++		set( ZMUSIC_SYSTEM_INSTALL TRUE )
++	else()
++		message( STATUS "Using internal zmusic library" )
++		add_subdirectory( libraries/ZMusic )
++		set( ZMUSIC_ROOT_PATH "${CMAKE_CURRENT_SOURCE_DIR}/libraries/zmusic" )
++		set( ZMUSIC_INCLUDE_DIR ${ZMUSIC_ROOT_PATH}/include )
++		set( ZMUSIC_LIBRARIES zmusic )
++		set( ZMUSIC_FOUND TRUE )
++	endif()
+ endif()
+ 
+ set( LZMA_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/libraries/lzma/C" )
+@@ -435,29 +443,34 @@ if( NOT CMAKE_CROSSCOMPILING )
  endif()
  
  # Install the entire docs directory in the distributed zip package
@@ -139,6 +211,8 @@ index c0b8ac9df..17407e954 100644
 -add_subdirectory( wadsrc_extra )
 -add_subdirectory( wadsrc_widepix )
 -add_subdirectory( src )
+-
+-if( ZMUSIC_SYSTEM_INSTALL )
 +if(NOT TOOLS_ONLY)
 +	add_subdirectory( wadsrc )
 +	add_subdirectory( wadsrc_bm )
@@ -147,9 +221,14 @@ index c0b8ac9df..17407e954 100644
 +	add_subdirectory( wadsrc_widepix )
 +	add_subdirectory( src )
 +endif()
++
++if( ZMUSIC_SYSTEM_INSTALL OR TOOLS_ONLY )
+ 	# Internal ZMusic library provides miniz target, miniz.h file in partuclar
+ 	# It's not the case with system-wide ZMusic installation
++	# (or when only building the tools, where ZMusic is skipped)
+ 	add_subdirectory( libraries/miniz )
+ endif()
  
- if( NOT CMAKE_CROSSCOMPILING )
- 	export(TARGETS ${CROSS_EXPORTS} FILE "${CMAKE_BINARY_DIR}/ImportExecutables.cmake" )
 -- 
-2.37.2
+2.47.3
 
