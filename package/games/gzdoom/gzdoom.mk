@@ -3,18 +3,18 @@
 # gzdoom
 #
 ################################################################################
-# Version: Commits on Sep 7, 2023
-GZDOOM_VERSION = bf0e74447db01aab896561c84f72aa12c892328b
+# Version: Commits on Aug 10, 2026
+GZDOOM_VERSION = c26ce2e6ca2a0c770f140cb25dde0d30073ca8f7
 GZDOOM_SITE = https://github.com/ZDoom/gzdoom.git
 GZDOOM_SITE_METHOD=git
 GZDOOM_GIT_SUBMODULES=YES
 GZDOOM_LICENSE = GPLv3
-GZDOOM_DEPENDENCIES = host-gzdoom sdl2 bzip2 fluidsynth openal zmusic libvpx webp
+GZDOOM_DEPENDENCIES = host-gzdoom sdl2 bzip2 fluidsynth openal libvpx
 GZDOOM_SUPPORTS_IN_SOURCE_BUILD = NO
  
 # We need the tools from the host package to build the target package
-HOST_GZDOOM_DEPENDENCIES = zlib bzip2 host-webp
-HOST_GZDOOM_CONF_OPTS += -DTOOLS_ONLY=ON -DHAVE_VULKAN=ON -DSKIP_INSTALL_ALL=ON -DCMAKE_BUILD_TYPE=Release
+HOST_GZDOOM_DEPENDENCIES = host-bzip2
+HOST_GZDOOM_CONF_OPTS += -DTOOLS_ONLY=ON -DSKIP_INSTALL_ALL=ON -DCMAKE_BUILD_TYPE=Release
 HOST_GZDOOM_SUPPORTS_IN_SOURCE_BUILD = NO
 
 define HOST_GZDOOM_INSTALL_CMDS
@@ -25,24 +25,17 @@ GZDOOM_CONF_OPTS += -DCMAKE_BUILD_TYPE=Release
 GZDOOM_CONF_OPTS += -DFORCE_CROSSCOMPILE=ON
 GZDOOM_CONF_OPTS += -DBUILD_SHARED_LIBS=OFF
 GZDOOM_CONF_OPTS += -DIMPORT_EXECUTABLES="$(HOST_GZDOOM_BUILDDIR)/ImportExecutables.cmake"
+# ZMusic, webp, ZWidget and cppdap are bundled in libraries/ and built in-tree.
+GZDOOM_CONF_OPTS += -DFORCE_INTERNAL_ZMUSIC=ON
 
-# Copy the headers that are usually generated on the target machine
-# but must be provided when cross-compiling.
-ifeq ($(BR2_ARCH_IS_64),y)
-GZDOOM_GENERATED_HEADER_SUFFIX = 64
-else
-GZDOOM_GENERATED_HEADER_SUFFIX = 32
+# ZWidget (the launcher UI) uses its X11 backend when libX11 and libXi
+# are available, otherwise only SDL2; its dbus file dialogs need dbus.
+ifeq ($(BR2_PACKAGE_XLIB_LIBX11)$(BR2_PACKAGE_XLIB_LIBXI),yy)
+    GZDOOM_DEPENDENCIES += xlib_libX11 xlib_libXi
 endif
-
-define GZDOOM_COPY_GENERATED_HEADERS
-	mkdir -p $(GZDOOM_BUILDDIR)/libraries/gdtoa/
-	cp $(BR2_EXTERNAL_SWIFTLINUXPORTS_PATH)/package/games/gzdoom/arith_$(GZDOOM_GENERATED_HEADER_SUFFIX).h \
-	    $(GZDOOM_BUILDDIR)/libraries/gdtoa/arith.h
-	cp $(BR2_EXTERNAL_SWIFTLINUXPORTS_PATH)/package/games/gzdoom/gd_qnan_$(GZDOOM_GENERATED_HEADER_SUFFIX).h \
-	    $(GZDOOM_BUILDDIR)/libraries/gdtoa/gd_qnan.h
-endef
-
-GZDOOM_PRE_CONFIGURE_HOOKS += GZDOOM_COPY_GENERATED_HEADERS
+ifeq ($(BR2_PACKAGE_DBUS),y)
+    GZDOOM_DEPENDENCIES += dbus
+endif
 
 ifeq ($(BR2_PACKAGE_VULKAN_HEADERS)$(BR2_PACKAGE_VULKAN_LOADER),yy)
     GZDOOM_CONF_OPTS += -DHAVE_VULKAN=ON
