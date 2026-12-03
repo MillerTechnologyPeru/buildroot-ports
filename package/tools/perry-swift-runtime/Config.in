@@ -1,0 +1,14 @@
+config BR2_PACKAGE_PERRY_SWIFT_RUNTIME
+	bool "perry-swift-runtime"
+	depends on BR2_x86_64
+	help
+	  Darwin's Swift runtime, standard library, overlays and Swift
+	  frameworks for x86_64 Mac and Mac Catalyst programs, which
+	  perry loads from /usr/lib/perry/swift-runtime.
+
+	  They are Mach-O libraries that only a Mac can compile, so this
+	  downloads the build swift-linux's build-perry-darwin workflow
+	  made from the same Perry commit as perry's. A commit it has
+	  not built fails at the download: run that workflow first.
+
+	  https://github.com/MillerTechnologyPeru/Perry
