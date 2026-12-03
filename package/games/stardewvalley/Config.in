@@ -1,0 +1,41 @@
+config BR2_PACKAGE_STARDEWVALLEY
+	bool "stardewvalley"
+	depends on BR2_PACKAGE_MONO
+	depends on BR2_PACKAGE_HAS_LIBGL
+	select BR2_PACKAGE_SDL2
+	select BR2_PACKAGE_SDL2_OPENGL
+	select BR2_PACKAGE_OPENAL
+	select BR2_PACKAGE_LZ4
+	help
+	  Stardew Valley, the 1.5.6 compatibility build, run on the
+	  system's Mono with the MonoGame build and patches of
+	  PortMaster's "Stardew Valley Compatibility" port (by Johnny on
+	  Flame), on any architecture Mono supports. The native
+	  libraries the game calls are built here for the target.
+
+	  The game itself is not downloaded: point
+	  BR2_PACKAGE_STARDEWVALLEY_GAME_DIR at your copy of the
+	  compatibility build (Steam: Properties > Betas >
+	  "compatibility"; GOG: the 1.5.6 compatibility installer).
+	  Version 1.6 is .NET 6, not Mono, and is refused.
+
+	  The game is installed in /usr/share/stardewvalley, with an
+	  entry in EmulationStation's Ports.
+
+	  https://www.stardewvalley.net/compatibility/
+	  https://github.com/PortsMaster/PortMaster-New
+
+if BR2_PACKAGE_STARDEWVALLEY
+
+config BR2_PACKAGE_STARDEWVALLEY_GAME_DIR
+	string "Path to the game's files"
+	help
+	  The directory holding your copy of Stardew Valley 1.5.6 (the
+	  compatibility build): the one with "Stardew Valley.exe" (or
+	  StardewValley.exe) and Content/. Required: the build fails
+	  without it.
+
+endif
+
+comment "stardewvalley needs mono and OpenGL"
+	depends on !BR2_PACKAGE_MONO || !BR2_PACKAGE_HAS_LIBGL
