@@ -17,7 +17,7 @@ config BR2_PACKAGE_PERRY
 	depends on !BR2_TOOLCHAIN_HAS_BINUTILS_BUG_30730 # libheif
 	depends on BR2_USE_MMU # dbus
 	select BR2_PACKAGE_SWIFT_FOUNDATION
-	select BR2_PACKAGE_PERRY_SWIFT_RUNTIME if BR2_x86_64
+	select BR2_PACKAGE_PERRY_SWIFT_RUNTIME if BR2_aarch64 || BR2_x86_64
 	select BR2_PACKAGE_SDL3
 	select BR2_PACKAGE_CAIRO
 	select BR2_PACKAGE_CAIRO_PNG # SVG surface
@@ -75,8 +75,7 @@ config BR2_PACKAGE_PERRY
 	  It installs the loader and its providers in /usr/lib/perry,
 	  where the loader finds them beside itself. Darwin's Swift
 	  runtime and Perry's Swift overlays are compiled on a Mac: on
-	  x86_64 it selects perry-swift-runtime, which installs them; the
-	  other architectures have none.
+	  arm64 and x86_64 it selects perry-swift-runtime to install them.
 
 	  On arm64 and x86_64, perry runs arm64 iOS and Mac programs, and
 	  x86_64 Mac ones, with every provider but Carbon's: JavaScriptCore's
