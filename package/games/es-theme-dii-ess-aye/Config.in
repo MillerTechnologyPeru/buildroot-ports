@@ -1,0 +1,12 @@
+config BR2_PACKAGE_ES_THEME_DII_ESS_AYE
+	bool "es-theme-dii-ess-aye"
+	depends on BR2_PACKAGE_EMULATIONSTATION
+	help
+	  dii-ess-aye, a DSi-style EmulationStation theme for the
+	  Anbernic RG DS's two panels: EmulationStation draws one
+	  1920x480 canvas spanning them, the top panel's view in its
+	  first third, the bottom panel's in the second (where
+	  EmulationStation's own menus centre), the third off-screen.
+	  The RG DS's session sets that up while the theme is selected.
+
+	  https://github.com/colemancda/dii-ess-aye
