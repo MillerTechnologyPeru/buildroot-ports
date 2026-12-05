@@ -1,0 +1,47 @@
+From: Alsey Coleman Miller
+Subject: [PATCH] c11: use glibc's once_flag and call_once when it has them
+
+stdlib.h declares once_flag, ONCE_FLAG_INIT and call_once since C23, which
+_GNU_SOURCE turns on, and Mesa's emulation of C11 threads redefines them:
+
+  include/c11/threads_posix.h: error: conflicting types for 'once_flag'
+
+---
+--- a/include/c11/threads_posix.h	2026-12-04 23:15:41.425997156 -0500
++++ b/include/c11/threads_posix.h	2026-12-04 23:15:41.433997156 -0500
+@@ -51,7 +51,11 @@
+ #include <pthread.h>
+ 
+ /*---------------------------- macros ----------------------------*/
++/* stdlib.h declares once_flag, ONCE_FLAG_INIT and call_once itself since
++ * C23, in glibc whenever _GNU_SOURCE is defined. */
++#ifndef __once_flag_defined
+ #define ONCE_FLAG_INIT PTHREAD_ONCE_INIT
++#endif
+ #ifdef INIT_ONCE_STATIC_INIT
+ #define TSS_DTOR_ITERATIONS PTHREAD_DESTRUCTOR_ITERATIONS
+ #else
+@@ -66,7 +70,9 @@
+ typedef pthread_t       thrd_t;
+ typedef pthread_key_t   tss_t;
+ typedef pthread_mutex_t mtx_t;
++#ifndef __once_flag_defined
+ typedef pthread_once_t  once_flag;
++#endif
+ 
+ 
+ /*
+@@ -90,11 +96,13 @@
+ 
+ /*--------------- 7.25.2 Initialization functions ---------------*/
+ // 7.25.2.1
++#ifndef __once_flag_defined
+ static inline void
+ call_once(once_flag *flag, void (*func)(void))
+ {
+     pthread_once(flag, func);
+ }
++#endif
+ 
+ 
+ /*------------- 7.25.3 Condition variable functions -------------*/
