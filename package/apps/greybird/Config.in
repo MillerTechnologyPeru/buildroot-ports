@@ -1,0 +1,9 @@
+config BR2_PACKAGE_GREYBIRD
+	bool "greybird"
+	help
+	  The Greybird theme for GTK and xfwm4, Xubuntu's long-time
+	  default. This package also installs the xfconf channel
+	  defaults that make it the active theme out of the box, with
+	  the Adwaita icons and cursor.
+
+	  https://github.com/shimmerproject/Greybird
