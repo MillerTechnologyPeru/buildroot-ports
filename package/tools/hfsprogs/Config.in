@@ -1,0 +1,10 @@
+config BR2_PACKAGE_HFSPROGS
+	bool "hfsprogs"
+	depends on BR2_USE_MMU # openssl
+	select BR2_PACKAGE_OPENSSL
+	help
+	  mkfs.hfsplus and fsck.hfsplus: Apple's tools for creating and
+	  checking Mac OS Extended (HFS+) file systems, ported to Linux.
+	  The older hfsutils package handles only the original HFS.
+
+	  http://deb.debian.org/debian/pool/non-free/h/hfsprogs/
