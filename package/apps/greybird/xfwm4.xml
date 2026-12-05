@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Image-wide defaults: Greybird window decorations (see the greybird
+     package). Per-user settings in ~/.config/xfce4 override these. -->
+<channel name="xfwm4" version="1.0">
+  <property name="general" type="empty">
+    <property name="theme" type="string" value="Greybird"/>
+    <!-- No compositing in xfwm4: under cage the compositor already does
+         it, and on the old GPUs that run a bare X.org server it costs
+         more than it is worth. -->
+    <property name="use_compositing" type="bool" value="false"/>
+  </property>
+</channel>
