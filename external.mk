@@ -76,3 +76,10 @@ define LZ4_FIX_PKGCONFIG_PREFIX
 endef
 LZ4_POST_INSTALL_STAGING_HOOKS += LZ4_FIX_PKGCONFIG_PREFIX
 endif
+
+# WPE WebKit's ANGLE checks float arithmetic at compile time (static_assert
+# (0.49999997f + 0.5f == 1.0f)), which fails on 32-bit x86's x87 unit, whose
+# registers hold more precision than a float. SSE math does not.
+ifeq ($(BR2_i386),y)
+WPEWEBKIT_CONF_OPTS += -DCMAKE_CXX_FLAGS="$(TARGET_CXXFLAGS) -msse2 -mfpmath=sse"
+endif
