@@ -17,6 +17,10 @@ LIBRETRO_MELONDS_DS_LICENSE = GPL-3.0+
 LIBRETRO_MELONDS_DS_LICENSE_FILES = LICENSE
 LIBRETRO_MELONDS_DS_DEPENDENCIES = libgl
 
+# Buildroot configures in the source directory unless told otherwise, and
+# melonDS's teakra refuses that ("In-source builds are not allowed").
+LIBRETRO_MELONDS_DS_SUPPORTS_IN_SOURCE_BUILD = NO
+
 # <FetchContent name, lowercase>:<GitHub owner/repo>:<commit>
 LIBRETRO_MELONDS_DS_DEPS = \
 	melonds:JesseTG/melonDS:16f127dbb587a73371827ce79689c5d237c4b59b \
