@@ -20,6 +20,10 @@ SWIFT_GRAPHITE_LIBRARIES = \
 
 SWIFT_GRAPHITE_CONF_OPTS = -DGRAPHITE_FREETYPE=ON
 
+# FreeTypeSwift's C module includes <ft2build.h>, which FreeType installs
+# under include/freetype2.
+SWIFT_GRAPHITE_SWIFT_FLAGS = -Xcc -I$(STAGING_DIR)/usr/include/freetype2
+
 # Graphite's windows on screen, through Cacao. Loading Cacao's modules loads
 # Silica's Cairo modules, whose headers cairo and FreeType install in their
 # own directories.
@@ -27,9 +31,7 @@ ifeq ($(BR2_PACKAGE_SWIFT_GRAPHITE_CACAO),y)
 SWIFT_GRAPHITE_DEPENDENCIES += cacao
 SWIFT_GRAPHITE_LIBRARIES += GraphiteCacaoRenderer GraphiteCacaoHost
 SWIFT_GRAPHITE_CONF_OPTS += -DGRAPHITE_BUILD_CACAO=ON
-SWIFT_GRAPHITE_SWIFT_FLAGS = \
-	-Xcc -I$(STAGING_DIR)/usr/include/cairo \
-	-Xcc -I$(STAGING_DIR)/usr/include/freetype2
+SWIFT_GRAPHITE_SWIFT_FLAGS += -Xcc -I$(STAGING_DIR)/usr/include/cairo
 else
 SWIFT_GRAPHITE_CONF_OPTS += -DGRAPHITE_BUILD_CACAO=OFF
 endif
