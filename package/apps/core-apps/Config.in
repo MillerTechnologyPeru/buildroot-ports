@@ -1,0 +1,35 @@
+config BR2_PACKAGE_CORE_APPS
+	bool "core-apps"
+	depends on BR2_PACKAGE_SWIFT
+	select BR2_PACKAGE_CACAO
+	select BR2_PACKAGE_SWIFT_DBUS
+	help
+	  The core apps for Swift Linux, written in SwiftUI and drawn
+	  with Cacao: the file manager and Settings, as programs.
+
+	  Each installs as an AppRuntime app bundle (format version 1)
+	  in /usr/lib/linux-app/<id>.app, on the root filesystem, with
+	  a launcher in /usr/bin. The Swift runtime, Cacao and SDL3 are
+	  the image's, so a bundle holds only its program.
+
+	  https://github.com/MillerTechnologyPeru/swift-linux-core-apps
+
+if BR2_PACKAGE_CORE_APPS
+
+config BR2_PACKAGE_CORE_APPS_FILES
+	bool "Files"
+	default y
+	help
+	  The file manager, and the desktop portal's file chooser.
+
+config BR2_PACKAGE_CORE_APPS_SETTINGS
+	bool "Settings"
+	default y
+	help
+	  Appearance, Wi-Fi, Bluetooth and power, over the session and
+	  system buses.
+
+endif
+
+comment "core-apps needs the Swift runtime (the buildroot-swift external)"
+	depends on !BR2_PACKAGE_SWIFT
