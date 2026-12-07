@@ -1,0 +1,64 @@
+#!/bin/sh
+# Start greetd, on images that ship it.
+#
+# Inert everywhere else: the overlay is shared by every frontend, and only
+# the ones that install greetd get a login screen, so this checks for the
+# daemon rather than being switched on per image. Without greetd the tty1
+# autologin starts the session, as before; with it, that autologin stands
+# down (see /usr/bin/autologin and /etc/profile.d/sway.sh) and the greeter
+# asks who is logging in.
+#
+# Runs late, after S30dbus-daemon, S70seatd and the udev coldplug, because
+# the greeter is a Wayland compositor: it needs a seat and the DRM device.
+#
+# The greeter's home is on the data partition, which S15data has mounted by
+# now, and the directory behind it is made here.
+
+GREETD=/usr/bin/greetd
+GREETD_STATE=/data/lib/greetd
+
+[ ! -f /etc/swift-linux/console-only ] || exit 0
+
+case "$1" in
+	start)
+		[ -x "$GREETD" ] || exit 0
+		mkdir -p "$GREETD_STATE" 2>/dev/null || true
+		chown greeter:greeter "$GREETD_STATE" 2>/dev/null || true
+		# Free the VT first. The greeter runs on VT 1, and a session is
+		# handed the DRM device only while it is the active one on the
+		# seat, so whichever of the getty and the greeter holds the VT,
+		# the other gets nothing. The getty is the one that can be spared.
+		if [ -x /etc/init.d/agetty.tty1 ]; then
+			/etc/init.d/agetty.tty1 stop >/dev/null 2>&1 || true
+		fi
+		printf 'Starting greetd: '
+		start-stop-daemon -S -b -m -p /run/greetd.pid -x "$GREETD"
+		# Say whether it is still there: backgrounded, a daemon that
+		# exits at once looks the same as one that started.
+		sleep 1
+		if pgrep -x greetd >/dev/null 2>&1; then
+			echo "OK"
+		else
+			echo "FAILED (greetd exited immediately)"
+		fi
+		;;
+	stop)
+		[ -x "$GREETD" ] || exit 0
+		printf 'Stopping greetd: '
+		start-stop-daemon -K -p /run/greetd.pid -x "$GREETD"
+		echo "OK"
+		# Hand the VT back, or stopping the login manager would leave the
+		# machine with no console on it at all.
+		if [ -x /etc/init.d/agetty.tty1 ]; then
+			/etc/init.d/agetty.tty1 start >/dev/null 2>&1 || true
+		fi
+		;;
+	restart|reload)
+		"$0" stop
+		"$0" start
+		;;
+	*)
+		echo "Usage: $0 {start|stop|restart}"
+		exit 1
+		;;
+esac
