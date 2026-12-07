@@ -1,0 +1,11 @@
+# greetd's stack for logging a real user in.
+#
+# This image's PAM is the minimal one in /etc/pam.d/login, which this mirrors:
+# the distributed profiles include system-auth, which does not exist here.
+# pam_elogind registers the session with logind where one runs, and is
+# optional because an image without elogind has no use for it.
+auth		required	pam_unix.so nullok
+account		required	pam_unix.so
+password	required	pam_unix.so
+session		required	pam_unix.so
+session		optional	pam_elogind.so
