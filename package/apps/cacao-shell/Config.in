@@ -2,13 +2,12 @@ config BR2_PACKAGE_CACAO_SHELL
 	bool "cacao-shell"
 	depends on BR2_PACKAGE_SWIFT
 	depends on BR2_USE_MMU # cacao
-	depends on !BR2_STATIC_LIBS # wayland, sdl3
+	depends on !BR2_STATIC_LIBS # sdl3, wlroots
 	depends on BR2_TOOLCHAIN_HAS_THREADS # wlroots, sdl3
 	depends on BR2_PACKAGE_HAS_UDEV # wlroots
 	depends on BR2_PACKAGE_HAS_LIBEGL # wlroots
 	depends on BR2_PACKAGE_HAS_LIBGLES # wlroots
 	depends on BR2_PACKAGE_HAS_LIBGBM # wlroots
-	depends on BR2_PACKAGE_WAYLAND
 	select BR2_PACKAGE_CACAO
 	select BR2_PACKAGE_DBUS
 	select BR2_PACKAGE_LIBXKBCOMMON
@@ -44,6 +43,6 @@ config BR2_PACKAGE_CACAO_SHELL_GREETD
 
 endif
 
-comment "cacao-shell needs the Swift runtime (the buildroot-swift external), wayland, udev, and EGL, OpenGL ES and GBM"
-	depends on !BR2_PACKAGE_SWIFT || !BR2_PACKAGE_WAYLAND || !BR2_PACKAGE_HAS_UDEV || \
+comment "cacao-shell needs the Swift runtime (the buildroot-swift external), udev, and EGL, OpenGL ES and GBM"
+	depends on !BR2_PACKAGE_SWIFT || !BR2_PACKAGE_HAS_UDEV || \
 		!BR2_PACKAGE_HAS_LIBEGL || !BR2_PACKAGE_HAS_LIBGLES || !BR2_PACKAGE_HAS_LIBGBM
