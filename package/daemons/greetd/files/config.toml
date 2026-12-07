@@ -1,0 +1,16 @@
+# greetd's configuration.
+#
+# The login screen is a program greetd runs as the "greeter" user and talks to
+# over a socket: agreety is the text-mode greeter that ships with greetd, and
+# the Cacao desktop's own, cacao-greeter, draws one with its own compositor.
+# cacao-shell installs /usr/bin/cacao-greeter. An image with greetd and no
+# desktop can name /usr/bin/agreety here instead.
+
+[terminal]
+# The greeter takes the first virtual terminal. S90greetd stops the console
+# getty that holds it, as gdm's init script does.
+vt = 1
+
+[default_session]
+command = "/usr/bin/cacao-greeter"
+user = "greeter"
