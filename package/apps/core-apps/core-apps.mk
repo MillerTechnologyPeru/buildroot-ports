@@ -1,0 +1,44 @@
+################################################################################
+#
+# core-apps
+#
+################################################################################
+
+# Upstream has no releases; this is master.
+CORE_APPS_VERSION = 9f598eac26e42e1f0767de0ff66be1e12c366bf6
+CORE_APPS_SITE = $(call github,MillerTechnologyPeru,swift-linux-core-apps,$(CORE_APPS_VERSION))
+CORE_APPS_LICENSE = MIT
+CORE_APPS_LICENSE_FILES = LICENSE
+CORE_APPS_DEPENDENCIES = cacao swift-dbus
+
+# The programs build as the Native flavor, on Cacao; their modules link into
+# them, so nothing is installed for the compiler.
+CORE_APPS_INSTALL_STAGING = YES
+
+CORE_APPS_CONF_OPTS = \
+	-DCOREAPPS_BUILD_FILES=$(if $(BR2_PACKAGE_CORE_APPS_FILES),ON,OFF) \
+	-DCOREAPPS_BUILD_SETTINGS=$(if $(BR2_PACKAGE_CORE_APPS_SETTINGS),ON,OFF)
+
+# The bundles go on the root filesystem, under /usr/lib/linux-app, where
+# LinuxAppRuntime's runner looks for installed apps, each with its launcher in
+# /usr/bin, and Files' registrations as the desktop's file chooser. The
+# project's install rules put them in staging.
+define CORE_APPS_INSTALL_TARGET_CMDS
+	mkdir -p $(TARGET_DIR)/usr/lib/linux-app $(TARGET_DIR)/usr/bin
+	cp -a $(STAGING_DIR)/usr/lib/linux-app/org.pureswift.*.app \
+		$(TARGET_DIR)/usr/lib/linux-app/
+	$(if $(BR2_PACKAGE_CORE_APPS_FILES),\
+		ln -sf ../lib/linux-app/org.pureswift.files.app/run.sh \
+			$(TARGET_DIR)/usr/bin/files; \
+		$(INSTALL) -D -m 0644 \
+			$(STAGING_DIR)/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.cacao.files.service \
+			$(TARGET_DIR)/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.cacao.files.service; \
+		$(INSTALL) -D -m 0644 \
+			$(STAGING_DIR)/usr/share/xdg-desktop-portal/portals/cacao-files.portal \
+			$(TARGET_DIR)/usr/share/xdg-desktop-portal/portals/cacao-files.portal)
+	$(if $(BR2_PACKAGE_CORE_APPS_SETTINGS),\
+		ln -sf ../lib/linux-app/org.pureswift.settings.app/run.sh \
+			$(TARGET_DIR)/usr/bin/settings)
+endef
+
+$(eval $(swift-cmake-package))
