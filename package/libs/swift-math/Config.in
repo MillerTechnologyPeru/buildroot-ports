@@ -1,0 +1,13 @@
+config BR2_PACKAGE_SWIFT_MATH
+	bool "swift-math"
+	depends on BR2_PACKAGE_SWIFT
+	help
+	  Elementary functions in Swift, ported from musl's libm and
+	  FreeBSD's msun: sin, cos, tan, asin, acos, atan, atan2, pow,
+	  fmod and hypot. The module (SwiftMath) imports nothing, and
+	  gives the same bits on every platform.
+
+	  https://github.com/PureSwift/swift-math
+
+comment "swift-math needs the Swift runtime (the buildroot-swift external)"
+	depends on !BR2_PACKAGE_SWIFT
