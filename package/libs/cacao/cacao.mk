@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream has no releases of the SwiftUI implementation; this is develop.
-CACAO_VERSION = db93b823bb06f9c162d645fb17093f461897610f
+CACAO_VERSION = 41e2b80f3a0709e4876cc45335ab2ab031e7bb61
 CACAO_SITE = $(call github,PureSwift,Cacao,$(CACAO_VERSION))
 CACAO_LICENSE = MIT
 CACAO_LICENSE_FILES = LICENSE
@@ -23,7 +23,7 @@ endif
 CACAO_C_MODULES = CacaoWayland
 
 CACAO_LIBRARIES = \
-	Cacao CacaoCompositor CacaoDBus CacaoDBusMenu CacaoHost CacaoRender \
+	Cacao CacaoCompositor CacaoDBus CacaoDBusMenu CacaoHost CacaoIconTheme CacaoRender \
 	CacaoSDL CacaoSDLRenderer CacaoScrollPhysics CacaoTokens CacaoWayland \
 	Combine SwiftUI
 
