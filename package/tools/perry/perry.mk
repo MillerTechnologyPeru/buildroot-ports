@@ -6,7 +6,7 @@
 
 # Upstream has no releases; this commit is master's, which builds against
 # the system image's Swift libraries (PERRY_SYSTEM_PACKAGES).
-PERRY_VERSION = e8c89cfc6ae594d229440f1f3826c29248f2ac71
+PERRY_VERSION = f71a3a6ce8ba699c873633780ec252ec6b523e53
 PERRY_SITE = $(call github,MillerTechnologyPeru,Perry,$(PERRY_VERSION))
 PERRY_LICENSE = MIT
 PERRY_LICENSE_FILES = LICENSE
