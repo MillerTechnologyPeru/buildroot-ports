@@ -1,0 +1,49 @@
+config BR2_PACKAGE_CACAO_SHELL
+	bool "cacao-shell"
+	depends on BR2_PACKAGE_SWIFT
+	depends on BR2_USE_MMU # cacao
+	depends on !BR2_STATIC_LIBS # wayland, sdl3
+	depends on BR2_TOOLCHAIN_HAS_THREADS # wlroots, sdl3
+	depends on BR2_PACKAGE_HAS_UDEV # wlroots
+	depends on BR2_PACKAGE_HAS_LIBEGL # wlroots
+	depends on BR2_PACKAGE_HAS_LIBGLES # wlroots
+	depends on BR2_PACKAGE_HAS_LIBGBM # wlroots
+	depends on BR2_PACKAGE_WAYLAND
+	select BR2_PACKAGE_CACAO
+	select BR2_PACKAGE_DBUS
+	select BR2_PACKAGE_LIBXKBCOMMON
+	select BR2_PACKAGE_LINUX_PAM
+	# The menu bar's volume speaks PulseAudio's protocol, through libpulse.
+	select BR2_PACKAGE_PULSEAUDIO
+	select BR2_PACKAGE_SEATD
+	select BR2_PACKAGE_WLROOTS
+	help
+	  The Cacao desktop: a compositor on wlroots, a menu bar, a dock,
+	  a settings service and portal backend, a lock screen and a
+	  login screen, written in Swift and drawn with Cacao's SwiftUI.
+
+	  Installs the session (cacao-session, and a sway fallback
+	  session), the executables, and the portal and D-Bus
+	  registrations. The Cacao cursor theme is not made: its
+	  generator runs on the machine the shell is built for, and a
+	  cross build cannot run it.
+
+	  https://github.com/MillerTechnologyPeru/swift-linux-shell
+
+if BR2_PACKAGE_CACAO_SHELL
+
+config BR2_PACKAGE_CACAO_SHELL_GREETD
+	bool "login screen through greetd"
+	default y
+	depends on BR2_PACKAGE_HOST_RUSTC_TARGET_ARCH_SUPPORTS
+	select BR2_PACKAGE_GREETD
+	help
+	  Log in through greetd, with the shell's own greeter
+	  (cacao-greeter) as its login screen, instead of starting the
+	  session by autologin on the first console.
+
+endif
+
+comment "cacao-shell needs the Swift runtime (the buildroot-swift external), wayland, udev, and EGL, OpenGL ES and GBM"
+	depends on !BR2_PACKAGE_SWIFT || !BR2_PACKAGE_WAYLAND || !BR2_PACKAGE_HAS_UDEV || \
+		!BR2_PACKAGE_HAS_LIBEGL || !BR2_PACKAGE_HAS_LIBGLES || !BR2_PACKAGE_HAS_LIBGBM
