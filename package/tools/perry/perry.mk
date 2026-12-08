@@ -104,8 +104,9 @@ else
 # the iOS frameworks; no LowHeap, a heap above 4 GB; no JavaScriptCore or
 # web extension, whose WebKit the 32-bit companion does not have. Darwin
 # returns small structures in eax:edx, where Linux's i386 ABI returns them
-# through a pointer (-freg-struct-return). Carbon's and QuickTime's
-# providers are C, built here as Perry's i386 scripts build them.
+# through a pointer (-freg-struct-return). Carbon's provider is PerryCarbon,
+# Swift over Graphite with CPerryCarbon's C, built by SwiftPM as the others
+# are; QuickTime's is C, built here as Perry's i386 scripts build it.
 PERRY_PRODUCTS = \
 	PerrySystem Perryobjc Perrydispatch PerryFoundation PerryCFNetwork \
 	Perryxml2 Perryz Perrybz2 Perryexpat Perrysqlite3 Perryiconv \
@@ -118,19 +119,12 @@ PERRY_PRODUCTS = \
 	PerryMediaPlayer PerryCoreLocation PerryCoreBluetooth PerryCoreWLAN \
 	PerryMapKit PerryMapKitAppKit PerryCloudKit PerryStoreKit \
 	PerryLocalAuthentication PerryCoreSpotlight PerryIntents Perrysteam_api \
-	PerryIOSurface
+	PerryIOSurface PerryCarbon
 PERRY_TARGET_CFLAGS = -freg-struct-return -msse2 -mfpmath=sse
 PERRY_ARCH_CFLAGS = -march=i686 -msse2 -mfpmath=sse
-PERRY_EXTRA_LIBRARIES = \
-	$(@D)/.build/c/libPerryCarbon.so \
-	$(@D)/.build/c/libPerryQuickTime.so
+PERRY_EXTRA_LIBRARIES = $(@D)/.build/c/libPerryQuickTime.so
 define PERRY_BUILD_C_PROVIDERS
 	mkdir -p $(@D)/.build/c
-	$(TARGET_CC) $(PERRY_ARCH_CFLAGS) $(PERRY_C_CFLAGS) -freg-struct-return \
-		-I$(@D)/Sources/CPerryCarbon/include \
-		-I$(STAGING_DIR)/usr/include/freetype2 -shared \
-		$(wildcard $(@D)/Sources/CPerryCarbon/*.c) \
-		-o $(@D)/.build/c/libPerryCarbon.so -lm -lpthread -lfreetype -Wl,-z,defs
 	$(TARGET_CC) $(PERRY_ARCH_CFLAGS) $(PERRY_C_CFLAGS) -freg-struct-return \
 		-I$(@D)/Sources/PerryQuickTime -shared \
 		$(wildcard $(@D)/Sources/PerryQuickTime/*.c) \
