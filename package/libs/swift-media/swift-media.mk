@@ -18,7 +18,7 @@ SWIFT_MEDIA_LIBRARIES = \
 # Its Swift modules are built without library evolution, so whatever imports
 # them imports their FFmpeg modules as well; the project installs them in the
 # resource directory.
-SWIFT_MEDIA_C_MODULES = CFFmpeg CFFmpegScale CFFmpegResample CFFmpegFormat
+SWIFT_MEDIA_C_MODULES = CFFmpeg CFFmpegScale CFFmpegResample CFFmpegFormat CFFmpegFilter
 
 # Apple's media frameworks, over Cacao. Loading Cacao's modules loads
 # Silica's Cairo modules, whose headers cairo and FreeType install in their
