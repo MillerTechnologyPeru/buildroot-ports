@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream has no releases; this is master.
-CORE_APPS_VERSION = 9f598eac26e42e1f0767de0ff66be1e12c366bf6
+CORE_APPS_VERSION = e10f0322662bd20d8ce5f48af89ff09489da361d
 CORE_APPS_SITE = $(call github,MillerTechnologyPeru,swift-linux-core-apps,$(CORE_APPS_VERSION))
 CORE_APPS_LICENSE = MIT
 CORE_APPS_LICENSE_FILES = LICENSE
