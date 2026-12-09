@@ -6,7 +6,7 @@
 
 # The perry-capi branch of MillerTechnologyPeru's fork, which adds the C ABI
 # crate (capi/) Perry's Metal provider uses, and its lock file.
-METAL2VULKAN_VERSION = 451e0dc47acf90373d9c01d87ca8685625c785f9
+METAL2VULKAN_VERSION = e998997519d5d13f92a3740f0c036154b82d04d9
 METAL2VULKAN_SITE = $(call github,MillerTechnologyPeru,metal2vulkan,$(METAL2VULKAN_VERSION))
 # GPL-2.0-or-later OR LGPL-3.0-or-later: a separate library that programs
 # open at run time, so the LGPL's terms are the ones that matter here.
