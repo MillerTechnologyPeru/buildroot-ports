@@ -1,0 +1,24 @@
+config BR2_PACKAGE_SWIFT_AIDL
+	bool "swift-aidl"
+	depends on BR2_PACKAGE_SWIFT
+	select BR2_PACKAGE_SWIFT_BINDER
+	help
+	  AIDL for Swift: the parser and Swift generator (AIDLCore) and
+	  the Android framework's parcelables (AndroidFramework), over
+	  swift-binder.
+
+	  https://github.com/PureSwift/swift-aidl
+
+if BR2_PACKAGE_SWIFT_AIDL
+
+config BR2_PACKAGE_SWIFT_AIDL_TOOL
+	bool "aidl-swift"
+	select BR2_PACKAGE_SWIFT_ARGUMENT_PARSER
+	help
+	  Install the aidl-swift generator, which writes Swift Binder
+	  bindings for AIDL interfaces, parcelables, enums and unions.
+
+endif
+
+comment "swift-aidl needs the Swift runtime (the buildroot-swift external)"
+	depends on !BR2_PACKAGE_SWIFT
