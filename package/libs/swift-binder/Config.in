@@ -1,0 +1,15 @@
+config BR2_PACKAGE_SWIFT_BINDER
+	bool "swift-binder"
+	depends on BR2_PACKAGE_SWIFT
+	select BR2_PACKAGE_SWIFT_SOCKET
+	select BR2_PACKAGE_SWIFT_SYSTEM
+	help
+	  Android's Binder IPC for Swift (the Binder module): the
+	  driver's transactions, parcels and death notifications, to
+	  call services and to host them. It needs a kernel with
+	  CONFIG_ANDROID_BINDER_IPC (and binderfs) at run time.
+
+	  https://github.com/PureSwift/Binder
+
+comment "swift-binder needs the Swift runtime (the buildroot-swift external)"
+	depends on !BR2_PACKAGE_SWIFT
