@@ -83,3 +83,14 @@ endif
 ifeq ($(BR2_i386),y)
 WPEWEBKIT_CONF_OPTS += -DCMAKE_CXX_FLAGS="$(TARGET_CXXFLAGS) -msse2 -mfpmath=sse"
 endif
+
+# A WPE WebKit compile job can take 3-4 GB, so one job per core runs a
+# 4-core, 24 GB runner out of memory and swap, freezing the machine. Allow
+# one job per 8 GB of RAM instead, never more than the global job count.
+# "private" keeps the cap off the dependencies make reaches through here.
+ifeq ($(BR2_PACKAGE_WPEWEBKIT),y)
+WPEWEBKIT_JOBS := $(shell awk -v j=$(PARALLEL_JOBS) \
+	'/^MemTotal:/ { n = int($$2 / 8388608); if (n < 1) n = 1; if (n > j) n = j; print n }' \
+	/proc/meminfo)
+$(WPEWEBKIT_TARGET_BUILD): private PARALLEL_JOBS = $(WPEWEBKIT_JOBS)
+endif
