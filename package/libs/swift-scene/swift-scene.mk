@@ -5,27 +5,24 @@
 ################################################################################
 
 # Upstream has no releases; this is master.
-SWIFT_SCENE_VERSION = 5b99d367feb8b454d52d601fff9f51dd916cf20d
+SWIFT_SCENE_VERSION = f1bde918488fed2b65f8f9dc89f31d302e2ef371
 SWIFT_SCENE_SITE = $(call github,PureSwift,swift-scene,$(SWIFT_SCENE_VERSION))
 SWIFT_SCENE_LICENSE = MIT, BSD-3-Clause (Quesa-derived parts)
 SWIFT_SCENE_LICENSE_FILES = LICENSE LICENSE-Quesa
 SWIFT_SCENE_DEPENDENCIES = \
-	swift-foundation swift-png swift-jpeg swift-binary-parsing swift-sdl box3d \
+	swift-foundation swift-png swift-jpeg swift-binary-parsing swift-sdl swift-math \
 	swift-argument-parser swift-freetype swift-fontconfig
 
 SWIFT_SCENE_LIBRARIES = \
-	SceneCore SceneGraph SceneReality SceneFormats SceneUSD SceneUSDKit USDKit \
-	SceneModel SceneModelGraph SceneQuickDraw3D SceneSCN SceneKit ScenePhysics \
-	SceneSCNPhysics SceneSDL SceneRealityPhysics SceneRealityText RealityKit
+	SceneCore SceneGraph SceneArchive SceneReality SceneFormats SceneUSD \
+	SceneUSDKit USDKit SceneModel SceneModelGraph SceneQuickDraw3D SceneSCN \
+	SceneKit Physics3D ScenePhysics SceneSCNPhysics SceneGL SceneSDL \
+	SceneRealityPhysics SceneRealityText RealityKit
 
 # RealityKit's generated text (SceneRealityText) imports FreeTypeSwift, whose
 # C module includes FreeType's headers from their own directory.
 SWIFT_SCENE_SWIFT_FLAGS = \
 	-Xcc -I$(STAGING_DIR)/usr/include/freetype2
-
-# ScenePhysics imports CBox3D, which the project installs in the resource
-# directory.
-SWIFT_SCENE_C_MODULES = CBox3D
 
 SWIFT_SCENE_CONF_OPTS = \
 	-DSCENE_BUILD_PHYSICS=ON \
