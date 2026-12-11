@@ -8,7 +8,7 @@ config BR2_PACKAGE_SWIFT_SCENE
 	select BR2_PACKAGE_SWIFT_JPEG
 	select BR2_PACKAGE_SWIFT_BINARY_PARSING
 	select BR2_PACKAGE_SWIFT_SDL
-	select BR2_PACKAGE_BOX3D
+	select BR2_PACKAGE_SWIFT_MATH
 	select BR2_PACKAGE_SWIFT_ARGUMENT_PARSER
 	select BR2_PACKAGE_SWIFT_FREETYPE
 	select BR2_PACKAGE_SWIFT_FONTCONFIG
@@ -16,9 +16,10 @@ config BR2_PACKAGE_SWIFT_SCENE
 	  3D scenes in Swift: a scene graph, materials, cameras and
 	  lights (SceneCore, SceneGraph), formats from 3DMF and OBJ to
 	  glTF, Collada, SCN and USD (SceneFormats, SceneUSD, USDKit),
-	  physics over Box3D (ScenePhysics), rendering over SDL3
-	  (SceneSDL), and SceneKit's and RealityKit's APIs (SceneSCN,
-	  SceneKit, SceneReality, RealityKit).
+	  physics over Physics3D, Box3D ported to Swift (ScenePhysics),
+	  rendering over OpenGL and SDL3 (SceneGL, SceneSDL), and
+	  SceneKit's and RealityKit's APIs (SceneSCN, SceneKit,
+	  SceneReality, RealityKit).
 
 	  https://github.com/PureSwift/swift-scene
 
