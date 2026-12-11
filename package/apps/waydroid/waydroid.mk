@@ -6,8 +6,8 @@
 # waydroid.py plus its tools/ and data/ trees into /usr/lib/waydroid and
 # symlinks /usr/bin/waydroid at them.
 #
-# USE_SYSTEMD=0 skips the unit; the container manager is started by
-# S90waydroid instead. Nothing else needs patching for that - waydroid's
+# USE_SYSTEMD=0 skips the unit; the container manager is started by an
+# OpenRC service (waydroid-container), or S90waydroid under SysV init. Nothing else needs patching for that - waydroid's
 # handful of systemctl calls (checking for nfcd and apparmor) are all
 # guarded by which("systemctl") and simply do not fire here.
 #
@@ -42,6 +42,7 @@ WAYDROID_DEPENDENCIES = \
 	lxc \
 	dnsmasq \
 	iptables \
+	iproute2 \
 	kmod
 
 define WAYDROID_INSTALL_TARGET_CMDS
@@ -54,6 +55,16 @@ define WAYDROID_INSTALL_TARGET_CMDS
 	$(INSTALL) -D -m 0644 $(WAYDROID_PKGDIR)/files/waydroid-session.desktop \
 		$(TARGET_DIR)/etc/xdg/autostart/waydroid-session.desktop
 	$(INSTALL) -d $(TARGET_DIR)/var/lib/waydroid
+endef
+
+# Enabled in the default runlevel. It orders itself after sysv-rcs, which
+# starts dbus-daemon on these images.
+define WAYDROID_INSTALL_INIT_OPENRC
+	$(INSTALL) -D -m 0755 $(WAYDROID_PKGDIR)/files/waydroid-container.initd \
+		$(TARGET_DIR)/etc/init.d/waydroid-container
+	$(INSTALL) -d $(TARGET_DIR)/etc/runlevels/default
+	ln -sf /etc/init.d/waydroid-container \
+		$(TARGET_DIR)/etc/runlevels/default/waydroid-container
 endef
 
 define WAYDROID_INSTALL_INIT_SYSV
@@ -77,9 +88,9 @@ endef
 # KCONFIG_ENABLE_OPT leaves an option that is already =m alone, so a board
 # kernel that builds binder as a module keeps it and waydroid's modprobe
 # path still works; otherwise these land as =y, matching how the rest of
-# this tree avoids depending on module autoloading. BINDER_DEVICES is set
-# explicitly because an empty string is a valid kconfig value that leaves
-# no static nodes at all.
+# this tree avoids depending on module autoloading. BINDER_DEVICES only
+# makes static /dev nodes on a kernel without BINDERFS (binder_init()
+# skips them when it is on); it is set for such board kernels.
 #
 # Note these fixups only take effect when Buildroot builds the kernel
 # (BR2_LINUX_KERNEL=y). With an externally built kernel, CONFIG_ANDROID_-
@@ -87,7 +98,12 @@ endef
 #
 # The rest: the images are ext4 loop mounts with an overlay on top, vold
 # inside the container needs fuse, and LXC wants namespaces, cgroups and a
-# veth pair on a bridge with NAT out.
+# veth pair on a bridge with NAT out. The second group completes
+# postmarketOS's waydroid kernel check (pmbootstrap kconfig check
+# --waydroid): PSI for Android's userspace low-memory killer, the bridge's
+# VLAN filtering, BPF for cgroup device control, squashfs and xattrs for
+# images, and the xtables pieces waydroid-net.sh's rules use (the comment
+# match, the mangle table and its CHECKSUM target for DHCP replies).
 define WAYDROID_LINUX_CONFIG_FIXUPS
 	$(call KCONFIG_ENABLE_OPT,CONFIG_ANDROID)
 	$(call KCONFIG_ENABLE_OPT,CONFIG_ANDROID_BINDER_IPC)
@@ -115,6 +131,23 @@ define WAYDROID_LINUX_CONFIG_FIXUPS
 	$(call KCONFIG_ENABLE_OPT,CONFIG_IP_NF_FILTER)
 	$(call KCONFIG_ENABLE_OPT,CONFIG_IP_NF_NAT)
 	$(call KCONFIG_ENABLE_OPT,CONFIG_IP_NF_TARGET_MASQUERADE)
+	$(call KCONFIG_ENABLE_OPT,CONFIG_PSI)
+	$(call KCONFIG_DISABLE_OPT,CONFIG_PSI_DEFAULT_DISABLED)
+	$(call KCONFIG_ENABLE_OPT,CONFIG_CROSS_MEMORY_ATTACH)
+	$(call KCONFIG_ENABLE_OPT,CONFIG_BPF_SYSCALL)
+	$(call KCONFIG_ENABLE_OPT,CONFIG_CGROUP_BPF)
+	$(call KCONFIG_ENABLE_OPT,CONFIG_SQUASHFS)
+	$(call KCONFIG_ENABLE_OPT,CONFIG_SQUASHFS_XATTR)
+	$(call KCONFIG_ENABLE_OPT,CONFIG_SQUASHFS_XZ)
+	$(call KCONFIG_ENABLE_OPT,CONFIG_TMPFS_XATTR)
+	$(call KCONFIG_ENABLE_OPT,CONFIG_TUN)
+	$(call KCONFIG_ENABLE_OPT,CONFIG_VLAN_8021Q)
+	$(call KCONFIG_ENABLE_OPT,CONFIG_BRIDGE_VLAN_FILTERING)
+	$(call KCONFIG_ENABLE_OPT,CONFIG_NETFILTER_ADVANCED)
+	$(call KCONFIG_ENABLE_OPT,CONFIG_NETFILTER_XTABLES)
+	$(call KCONFIG_ENABLE_OPT,CONFIG_NETFILTER_XT_MATCH_COMMENT)
+	$(call KCONFIG_ENABLE_OPT,CONFIG_NETFILTER_XT_TARGET_CHECKSUM)
+	$(call KCONFIG_ENABLE_OPT,CONFIG_IP_NF_MANGLE)
 endef
 
 $(eval $(generic-package))
