@@ -1,0 +1,36 @@
+From: swift-linux
+Subject: [PATCH] meson: do not search build machine paths when cross compiling
+
+A cross build found pygame's libraries through pkg-config, but the
+fallback search still added /usr/local/include and /usr/include, which
+Buildroot's compiler rejects as unsafe. And with -Dmidi=disabled the
+portmidi fallback still produced a found dependency, since
+declare_dependency() is always found, so pypm was built anyway.
+
+Upstream: not submitted
+---
+--- a/meson.build
++++ b/meson.build
+@@ -366,6 +366,11 @@
+     endif
+ 
+     bases = ['/usr/local', '/usr', homebrew_prefix, '/opt/local']
++    # The build machine's directories hold its own headers and libraries,
++    # not the target's: a cross build finds everything through pkg-config.
++    if meson.is_cross_build()
++        bases = []
++    endif
+     foreach inc_dir : bases
+         foreach sub_inc : [
+             '',
+@@ -450,7 +455,9 @@
+ endif # emscripten
+ 
+ portmidi_dep = dependency('portmidi', required: false)
+-if not portmidi_dep.found() and not plat.startswith('emscripten')
++# declare_dependency() is always found, even around a library that is not,
++# so the fallback is only taken when midi is not disabled.
++if not portmidi_dep.found() and not plat.startswith('emscripten') and not get_option('midi').disabled()
+     portmidi_dep = declare_dependency(
+         include_directories: pg_inc_dirs,
+         dependencies: cc.find_library(
