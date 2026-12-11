@@ -12,7 +12,7 @@ config BR2_PACKAGE_WAYDROID
 	depends on BR2_USE_WCHAR # libglib2
 	depends on BR2_TOOLCHAIN_HAS_THREADS # lxc, libglib2
 	depends on !BR2_STATIC_LIBS # lxc
-	depends on BR2_TOOLCHAIN_HEADERS_AT_LEAST_3_0 # lxc: setns()
+	depends on BR2_TOOLCHAIN_HEADERS_AT_LEAST_3_4 # lxc: setns(), iproute2
 	depends on BR2_TOOLCHAIN_GCC_AT_LEAST_4_9 # python-gobject
 	depends on BR2_HOST_GCC_AT_LEAST_8 # python-gobject
 	depends on BR2_TOOLCHAIN_USES_GLIBC # python-gobject
@@ -25,6 +25,7 @@ config BR2_PACKAGE_WAYDROID
 	select BR2_PACKAGE_PYTHON3_ZLIB # zipfile/tarfile: unpacking them
 	select BR2_PACKAGE_DNSMASQ # container DHCP/DNS
 	select BR2_PACKAGE_IPTABLES # container NAT
+	select BR2_PACKAGE_IPROUTE2 # waydroid-net.sh: ip link/addr on the bridge
 	select BR2_PACKAGE_KMOD
 	select BR2_PACKAGE_KMOD_TOOLS # modprobe binder_linux
 	help
@@ -34,8 +35,9 @@ config BR2_PACKAGE_WAYDROID
 	  a GPU with a working GL driver; software rendering otherwise.
 
 	  Two halves. The privileged container manager owns
-	  id.waydro.Container on the system bus and is started by an init
-	  script (there is no systemd unit on this image). The per-user
+	  id.waydro.Container on the system bus and is started by the
+	  waydroid-container OpenRC service (S90waydroid under SysV
+	  init; there is no systemd unit). The per-user
 	  session is "waydroid session start", launched from the
 	  graphical session by the autostart entry this installs.
 
@@ -46,11 +48,11 @@ config BR2_PACKAGE_WAYDROID
 
 	  https://waydro.id
 
-comment "waydroid needs a glibc toolchain w/ wchar, threads, dynamic library, headers >= 3.0, gcc >= 4.9, host gcc >= 8"
+comment "waydroid needs a glibc toolchain w/ wchar, threads, dynamic library, headers >= 3.4, gcc >= 4.9, host gcc >= 8"
 	depends on BR2_PACKAGE_WAYDROID_ARCH_SUPPORTS
 	depends on BR2_USE_MMU
 	depends on BR2_PACKAGE_GOBJECT_INTROSPECTION_ARCH_SUPPORTS
 	depends on !BR2_USE_WCHAR || !BR2_TOOLCHAIN_HAS_THREADS \
-		|| BR2_STATIC_LIBS || !BR2_TOOLCHAIN_HEADERS_AT_LEAST_3_0 \
+		|| BR2_STATIC_LIBS || !BR2_TOOLCHAIN_HEADERS_AT_LEAST_3_4 \
 		|| !BR2_TOOLCHAIN_GCC_AT_LEAST_4_9 || !BR2_HOST_GCC_AT_LEAST_8 \
 		|| !BR2_TOOLCHAIN_USES_GLIBC
