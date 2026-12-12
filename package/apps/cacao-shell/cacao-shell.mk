@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream has no releases; this is master.
-CACAO_SHELL_VERSION = cc26e26754e8879d35f1c65b4a2f68ab6324e328
+CACAO_SHELL_VERSION = dfe453aaceafe8906fe006b4948d13aaa159b819
 CACAO_SHELL_SITE = $(call github,MillerTechnologyPeru,swift-linux-shell,$(CACAO_SHELL_VERSION))
 CACAO_SHELL_LICENSE = MIT
 CACAO_SHELL_LICENSE_FILES = LICENSE
@@ -32,7 +32,9 @@ CACAO_SHELL_CONF_OPTS = \
 	-DCACAO_SHELL_BUILD_APPS=ON \
 	-DCACAO_SHELL_BUILD_COMPOSITOR=ON
 
-CACAO_SHELL_LIBRARIES = CacaoShellKit CacaoDrawing
+# CacaoShellKit is the one shared library; the rest, CacaoDrawing among
+# them, are static and linked into the executables.
+CACAO_SHELL_LIBRARIES = CacaoShellKit
 
 CACAO_SHELL_EXECUTABLES = \
 	CacaoWindowServer CacaoMenuBar CacaoDock CacaoSettings \
