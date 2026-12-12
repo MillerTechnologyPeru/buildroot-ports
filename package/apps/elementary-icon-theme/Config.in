@@ -1,0 +1,17 @@
+config BR2_PACKAGE_ELEMENTARY_ICON_THEME
+	bool "elementary-icon-theme"
+	depends on BR2_PACKAGE_HOST_RUSTC_ARCH_SUPPORTS # host-librsvg
+	select BR2_PACKAGE_HICOLOR_ICON_THEME
+	help
+	  elementary's icon theme, the Cacao desktop's default, with
+	  its drawings rendered to PNG as the image is built: the
+	  theme ships SVGs only, and nothing on the device has to
+	  draw one.
+
+	  Each icon is rendered at the sizes the theme draws it for
+	  (16 to 128 points), once for screens with a pixel to the
+	  point and once for those with two. The symbolic icons, which
+	  the theme draws once for every size, are rendered at 16, 24,
+	  32 and 48 points. The theme's cursors are left out.
+
+	  https://github.com/elementary/icons
