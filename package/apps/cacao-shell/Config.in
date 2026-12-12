@@ -11,6 +11,9 @@ config BR2_PACKAGE_CACAO_SHELL
 	select BR2_PACKAGE_CACAO
 	select BR2_PACKAGE_DBUS
 	select BR2_PACKAGE_LIBXKBCOMMON
+	# The keymaps libxkbcommon reads at run time: without them the
+	# compositor has no keyboard and SDL cannot make an XKB context.
+	select BR2_PACKAGE_XKEYBOARD_CONFIG
 	select BR2_PACKAGE_LINUX_PAM
 	# The menu bar's volume speaks PulseAudio's protocol, through libpulse.
 	select BR2_PACKAGE_PULSEAUDIO
