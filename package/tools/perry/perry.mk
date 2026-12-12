@@ -7,7 +7,7 @@
 # Upstream has no releases; this commit is master's, which builds against
 # the system image's Swift libraries (PERRY_SYSTEM_PACKAGES), and whose
 # Mac Catalyst SwiftUI declares AppKit's view classes under its own names.
-PERRY_VERSION = 347bbc7131db296ecc5cb8c858695f8ff4731396
+PERRY_VERSION = 8005cc74d7fc7285afc6fa7f057564bef01f1575
 PERRY_SITE = $(call github,MillerTechnologyPeru,Perry,$(PERRY_VERSION))
 PERRY_LICENSE = MIT
 PERRY_LICENSE_FILES = LICENSE
