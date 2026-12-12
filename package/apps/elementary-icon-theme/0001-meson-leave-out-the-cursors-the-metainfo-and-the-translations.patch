@@ -1,0 +1,31 @@
+Subject: [PATCH] meson: leave out the cursors, the metainfo and the translations
+
+The image wants the icons only. The cursors need rsvg-convert and
+xcursorgen found at configure time, and the desktop has a cursor theme of
+its own; the metainfo file and its translations need gettext.
+
+---
+--- a/meson.build
++++ b/meson.build
+@@ -5,7 +5,6 @@
+     meson_version: '>=0.61',
+ )
+ 
+-i18n = import('i18n')
+ fs = import('fs')
+ 
+ icon_dir = join_paths(get_option('datadir'), 'icons', 'elementary')
+@@ -172,7 +171,6 @@
+ 
+ subdir('apps')
+ subdir('categories')
+-subdir('cursors')
+ subdir('mimes')
+ subdir('places')
+ 
+@@ -180,5 +178,3 @@
+   subdir('volumeicon')
+ endif
+ 
+-subdir('data')
+-subdir('po')
