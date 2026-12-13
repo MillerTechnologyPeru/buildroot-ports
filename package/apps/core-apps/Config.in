@@ -5,7 +5,8 @@ config BR2_PACKAGE_CORE_APPS
 	select BR2_PACKAGE_SWIFT_DBUS
 	help
 	  The core apps for Swift Linux, written in SwiftUI and drawn
-	  with Cacao: the file manager and Settings, as programs.
+	  with Cacao: Calculator, the file manager and Settings, as
+	  programs.
 
 	  Each installs as an AppRuntime app bundle (format version 1)
 	  in /usr/lib/linux-app/<id>.app, on the root filesystem, with
@@ -15,6 +16,12 @@ config BR2_PACKAGE_CORE_APPS
 	  https://github.com/MillerTechnologyPeru/swift-linux-core-apps
 
 if BR2_PACKAGE_CORE_APPS
+
+config BR2_PACKAGE_CORE_APPS_CALCULATOR
+	bool "Calculator"
+	default y
+	help
+	  Adds, subtracts, multiplies and divides.
 
 config BR2_PACKAGE_CORE_APPS_FILES
 	bool "Files"
