@@ -1,0 +1,26 @@
+config BR2_PACKAGE_OPENRC_SETTINGSD
+	bool "openrc-settingsd"
+	depends on BR2_USE_MMU # libglib2, dbus
+	depends on BR2_USE_WCHAR # libglib2
+	depends on BR2_TOOLCHAIN_HAS_THREADS # libglib2, dbus
+	select BR2_PACKAGE_DBUS
+	select BR2_PACKAGE_LIBGLIB2
+	select BR2_PACKAGE_POLKIT
+	help
+	  systemd's hostnamed, localed and timedated D-Bus services
+	  (org.freedesktop.hostname1, locale1 and timedate1) for
+	  systems without systemd, as Alpine and postmarketOS run them.
+
+	  hostname1 is how Settings, and GNOME's, name the computer,
+	  and how BlueZ's hostname plugin names the Bluetooth adapter
+	  and sets its device class from the chassis.
+
+	  The state the services write - the static hostname, the
+	  machine-info with the pretty name, the timezone - is kept
+	  in /data/lib, since the root filesystem is read-only.
+
+	  https://gitlab.nura.eco/nura/openrc-settingsd
+
+comment "openrc-settingsd needs a toolchain w/ wchar, threads"
+	depends on BR2_USE_MMU
+	depends on !BR2_USE_WCHAR || !BR2_TOOLCHAIN_HAS_THREADS
