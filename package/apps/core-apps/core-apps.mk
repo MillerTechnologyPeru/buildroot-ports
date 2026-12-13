@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream has no releases; this is master.
-CORE_APPS_VERSION = 222a68202a0c0829a86a89c517cdcd5efe87c495
+CORE_APPS_VERSION = 331b960f3eaa8a4ac38d27bb93c06057d00abf52
 CORE_APPS_SITE = $(call github,MillerTechnologyPeru,swift-linux-core-apps,$(CORE_APPS_VERSION))
 CORE_APPS_LICENSE = MIT
 CORE_APPS_LICENSE_FILES = LICENSE
@@ -22,12 +22,16 @@ CORE_APPS_CONF_OPTS = \
 
 # The bundles go on the root filesystem, under /usr/lib/linux-app, where
 # LinuxAppRuntime's runner looks for installed apps, each with its launcher in
-# /usr/bin, and Files' registrations as the desktop's file chooser. The
+# /usr/bin and its desktop entry in /usr/share/applications, which the dock
+# and menu bar list, and Files' registrations as the desktop's file chooser. The
 # project's install rules put them in staging.
 define CORE_APPS_INSTALL_TARGET_CMDS
-	mkdir -p $(TARGET_DIR)/usr/lib/linux-app $(TARGET_DIR)/usr/bin
+	mkdir -p $(TARGET_DIR)/usr/lib/linux-app $(TARGET_DIR)/usr/bin \
+		$(TARGET_DIR)/usr/share/applications
 	cp -a $(STAGING_DIR)/usr/lib/linux-app/org.pureswift.*.app \
 		$(TARGET_DIR)/usr/lib/linux-app/
+	cp -a $(STAGING_DIR)/usr/share/applications/org.pureswift.*.desktop \
+		$(TARGET_DIR)/usr/share/applications/
 	$(if $(BR2_PACKAGE_CORE_APPS_CALCULATOR),\
 		ln -sf ../lib/linux-app/org.pureswift.calculator.app/run.sh \
 			$(TARGET_DIR)/usr/bin/calculator)
