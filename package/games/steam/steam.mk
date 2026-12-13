@@ -30,6 +30,28 @@ define STEAM_INSTALL_TARGET_CMDS
 		$(TARGET_DIR)/usr/bin/steam-run
 	$(INSTALL) -D -m 0755 $(STEAM_PKGDIR)/steam-arm64-install \
 		$(TARGET_DIR)/usr/bin/steam-arm64-install
+	$(STEAM_INSTALL_DESKTOP_ENTRY)
+endef
+
+# Valve's desktop entry and icons, so Steam is listed with the other apps
+# (the dock, menu bar and app menu read /usr/share/applications). Its
+# commands go through steam-run, which sets up the session Steam expects;
+# the first launch unpacks the bundled bootstrap into the user's home and
+# downloads the client from there.
+STEAM_ICON_SIZES = 16 24 32 48 256
+
+define STEAM_INSTALL_DESKTOP_ENTRY
+	sed 's|^Exec=/usr/bin/steam |Exec=/usr/bin/steam-run |' \
+		$(@D)/usr/share/applications/steam.desktop > $(@D)/steam-run.desktop
+	$(INSTALL) -D -m 0644 $(@D)/steam-run.desktop \
+		$(TARGET_DIR)/usr/share/applications/steam.desktop
+	$(foreach size,$(STEAM_ICON_SIZES),
+		$(INSTALL) -D -m 0644 \
+			$(@D)/usr/share/icons/hicolor/$(size)x$(size)/apps/steam.png \
+			$(TARGET_DIR)/usr/share/icons/hicolor/$(size)x$(size)/apps/steam.png
+	)
+	$(INSTALL) -D -m 0644 $(@D)/usr/share/pixmaps/steam.png \
+		$(TARGET_DIR)/usr/share/pixmaps/steam.png
 endef
 
 $(eval $(generic-package))
