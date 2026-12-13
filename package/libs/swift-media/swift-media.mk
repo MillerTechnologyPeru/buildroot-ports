@@ -25,7 +25,7 @@ SWIFT_MEDIA_C_MODULES = CFFmpeg CFFmpegScale CFFmpegResample CFFmpegFormat CFFmp
 # own directories.
 ifeq ($(BR2_PACKAGE_SWIFT_MEDIA_AVFOUNDATION),y)
 SWIFT_MEDIA_DEPENDENCIES += cacao
-SWIFT_MEDIA_LIBRARIES += CoreAudioTypes CoreVideo CoreMedia AVFoundation AVKit
+SWIFT_MEDIA_LIBRARIES += CoreAudioTypes CoreVideo CoreMedia VideoToolbox AVFoundation AVKit
 SWIFT_MEDIA_CONF_OPTS = -DMEDIA_BUILD_AVFOUNDATION=ON
 SWIFT_MEDIA_SWIFT_FLAGS = \
 	-Xcc -I$(STAGING_DIR)/usr/include/cairo \
