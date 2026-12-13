@@ -1,0 +1,35 @@
+From: swift-linux
+Subject: [PATCH] GuiMenu: rename the computer in generic builds
+
+The HOSTNAME row stores system.hostname in the frontend's own
+configuration, which only the upstream distributions' boot scripts
+apply, so generic builds leave it out.
+
+Where the platform ships /usr/bin/computer-name, offer a COMPUTER NAME
+row in its place: it shows the name the helper prints and passes an
+edited name to "computer-name set", which renames the running system
+and keeps the name across reboots. A failed rename says so.
+---
+--- a/es-app/src/guis/GuiMenu.cpp
++++ b/es-app/src/guis/GuiMenu.cpp
+@@ -5233,6 +5233,20 @@
+ #if !WIN32 && (defined(BATOCERA) || defined(ROCKNIX))
+ 	// Hostname
+ 	s->addInputTextConfigRow(_("HOSTNAME"), "system.hostname", false);
++#elif !WIN32
++	// The computer name, through the platform's computer-name helper, which
++	// renames the running system and keeps the name across reboots.
++	if (Utils::FileSystem::exists("/usr/bin/computer-name"))
++	{
++		std::string computerName = Utils::String::trim(Utils::Platform::GetShOutput("/usr/bin/computer-name"));
++		s->addInputTextRow(_("COMPUTER NAME"), computerName, false, nullptr, [window](const std::string& value)
++		{
++			// Single-quoted for the shell, each quote closed, escaped and reopened.
++			std::string quoted = "'" + Utils::String::replace(value, "'", "'\\''") + "'";
++			if (system(("/usr/bin/computer-name set " + quoted + " >/dev/null 2>&1").c_str()) != 0)
++				window->pushGui(new GuiMsgBox(window, _("THE COMPUTER COULDN'T BE RENAMED."), _("OK")));
++		});
++	}
+ #endif
+ 
+ 	// Wifi enable
