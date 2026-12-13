@@ -1,0 +1,43 @@
+#!/bin/sh
+# hostnamed, localed and timedated: org.freedesktop.hostname1, locale1 and
+# timedate1 on the system bus.
+#
+# Started at boot, not by D-Bus activation (the package removes those files:
+# without OpenRC support the daemon refuses the option they pass). After
+# S30dbus-daemon, and before S40bluetoothd so BlueZ's hostname plugin finds
+# the computer name when the adapter comes up.
+
+DAEMON=openrc-settingsd
+PIDFILE=/run/$DAEMON.pid
+
+start() {
+	printf 'Starting %s: ' "$DAEMON"
+	start-stop-daemon --start --background --make-pidfile \
+		--pidfile "$PIDFILE" --exec /usr/libexec/$DAEMON -- --syslog
+	status=$?
+	[ "$status" -eq 0 ] && echo OK || echo FAIL
+	return "$status"
+}
+
+stop() {
+	printf 'Stopping %s: ' "$DAEMON"
+	start-stop-daemon --stop --pidfile "$PIDFILE" --exec /usr/libexec/$DAEMON
+	status=$?
+	[ "$status" -eq 0 ] && rm -f "$PIDFILE" && echo OK || echo FAIL
+	return "$status"
+}
+
+case "$1" in
+	start|stop)
+		"$1"
+		;;
+	restart|reload)
+		stop
+		sleep 1
+		start
+		;;
+	*)
+		echo "Usage: $0 {start|stop|restart|reload}"
+		exit 1
+		;;
+esac
