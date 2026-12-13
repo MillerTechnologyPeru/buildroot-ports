@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream has no releases; this is master.
-CORE_APPS_VERSION = 1aad8e2351c2e0d86c1f31c32e91b7ae5cd43760
+CORE_APPS_VERSION = 222a68202a0c0829a86a89c517cdcd5efe87c495
 CORE_APPS_SITE = $(call github,MillerTechnologyPeru,swift-linux-core-apps,$(CORE_APPS_VERSION))
 CORE_APPS_LICENSE = MIT
 CORE_APPS_LICENSE_FILES = LICENSE
@@ -16,6 +16,7 @@ CORE_APPS_DEPENDENCIES = cacao swift-dbus
 CORE_APPS_INSTALL_STAGING = YES
 
 CORE_APPS_CONF_OPTS = \
+	-DCOREAPPS_BUILD_CALCULATOR=$(if $(BR2_PACKAGE_CORE_APPS_CALCULATOR),ON,OFF) \
 	-DCOREAPPS_BUILD_FILES=$(if $(BR2_PACKAGE_CORE_APPS_FILES),ON,OFF) \
 	-DCOREAPPS_BUILD_SETTINGS=$(if $(BR2_PACKAGE_CORE_APPS_SETTINGS),ON,OFF)
 
@@ -27,6 +28,9 @@ define CORE_APPS_INSTALL_TARGET_CMDS
 	mkdir -p $(TARGET_DIR)/usr/lib/linux-app $(TARGET_DIR)/usr/bin
 	cp -a $(STAGING_DIR)/usr/lib/linux-app/org.pureswift.*.app \
 		$(TARGET_DIR)/usr/lib/linux-app/
+	$(if $(BR2_PACKAGE_CORE_APPS_CALCULATOR),\
+		ln -sf ../lib/linux-app/org.pureswift.calculator.app/run.sh \
+			$(TARGET_DIR)/usr/bin/calculator)
 	$(if $(BR2_PACKAGE_CORE_APPS_FILES),\
 		ln -sf ../lib/linux-app/org.pureswift.files.app/run.sh \
 			$(TARGET_DIR)/usr/bin/files; \
