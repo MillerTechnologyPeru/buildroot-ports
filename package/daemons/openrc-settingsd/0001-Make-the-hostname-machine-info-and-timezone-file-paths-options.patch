@@ -1,0 +1,83 @@
+From: swift-linux
+Subject: [PATCH] Make the hostname, machine-info and timezone file paths options
+
+hostnamed and timedated keep their state in fixed files under sysconfdir:
+/etc/hostname, /etc/machine-info, /etc/timezone and /etc/localtime. A
+system with a read-only /etc keeps them elsewhere, and timedated replaces
+/etc/localtime outright, so a symlink into a writable place is not enough
+there. Each path is now a meson option, defaulting to the file in
+sysconfdir as before.
+
+Upstream: not submitted
+---
+--- a/meson.build
++++ b/meson.build
+@@ -51,6 +51,19 @@ env_update = get_option('env-update')
+ if env_update != ''
+   conf_data.set('ENV_UPDATE', '"' + env_update + '"')
+ endif
++sysconfdir_path = get_option('prefix') / get_option('sysconfdir')
++foreach file : [
++    ['hostname-file', 'HOSTNAME_FILE', 'hostname'],
++    ['machine-info-file', 'MACHINE_INFO_FILE', 'machine-info'],
++    ['timezone-file', 'TIMEZONE_FILE', 'timezone'],
++    ['localtime-file', 'LOCALTIME_FILE', 'localtime'],
++  ]
++  path = get_option(file[0])
++  if path == ''
++    path = sysconfdir_path / file[2]
++  endif
++  conf_data.set(file[1], '"' + path + '"')
++endforeach
+ if get_option('hostname-style') == 'gentoo'
+   conf_data.set('HOSTNAME_STYLE_GENTOO', 1)
+ endif
+--- a/meson_options.txt
++++ b/meson_options.txt
+@@ -3,3 +3,7 @@ option('env-update', type : 'string', value : '/usr/sbin/env-update', descriptio
+ option('hostname-style', type : 'combo', choices : ['default', 'gentoo', 'slackware'], value : 'default')
+ option('locale-style', type : 'combo', choices : ['default', 'gentoo', 'slackware'], value : 'default')
+ option('time-style', type : 'combo', choices : ['default', 'slackware'], value : 'default')
++option('hostname-file', type : 'string', value : '', description : 'static hostname file (default: sysconfdir/hostname)')
++option('machine-info-file', type : 'string', value : '', description : 'machine-info file (default: sysconfdir/machine-info)')
++option('timezone-file', type : 'string', value : '', description : 'timezone name file (default: sysconfdir/timezone)')
++option('localtime-file', type : 'string', value : '', description : 'localtime file or symlink (default: sysconfdir/localtime)')
+--- a/src/hostnamed.c
++++ b/src/hostnamed.c
+@@ -748,7 +748,7 @@ hostnamed_init (gboolean _read_only)
+     if (static_hostname != NULL)
+         g_strstrip (static_hostname);
+ #else
+-    static_hostname_file = g_file_new_for_path (SYSCONFDIR "/hostname");
++    static_hostname_file = g_file_new_for_path (HOSTNAME_FILE);
+ 
+     if (!g_file_load_contents (static_hostname_file, NULL, &static_hostname, NULL, NULL, &err)) {
+         g_debug ("%s", err->message);
+@@ -766,7 +766,7 @@ hostnamed_init (gboolean _read_only)
+ #if HOSTNAME_STYLE_SLACKWARE
+     machine_info_file = g_file_new_for_path (SYSCONFDIR "/os-release");
+ #else
+-    machine_info_file = g_file_new_for_path (SYSCONFDIR "/machine-info");
++    machine_info_file = g_file_new_for_path (MACHINE_INFO_FILE);
+ #endif
+ 
+     pretty_hostname = shell_source_var (machine_info_file, "${PRETTY_HOSTNAME}", &err);
+--- a/src/timedated.c
++++ b/src/timedated.c
+@@ -822,12 +822,12 @@ timedated_init (gboolean _read_only,
+ 
+ #if TIME_STYLE_SLACKWARE
+     hwclock_file = g_file_new_for_path (SYSCONFDIR "/hardwareclock");
+-    timezone_file = g_file_new_for_path (SYSCONFDIR "/timezone");
+-    localtime_file = g_file_new_for_path (SYSCONFDIR "/localtime");
++    timezone_file = g_file_new_for_path (TIMEZONE_FILE);
++    localtime_file = g_file_new_for_path (LOCALTIME_FILE);
+ #else
+     hwclock_file = g_file_new_for_path (SYSCONFDIR "/conf.d/hwclock");
+-    timezone_file = g_file_new_for_path (SYSCONFDIR "/timezone");
+-    localtime_file = g_file_new_for_path (SYSCONFDIR "/localtime");
++    timezone_file = g_file_new_for_path (TIMEZONE_FILE);
++    localtime_file = g_file_new_for_path (LOCALTIME_FILE);
+ #endif
+ 
+     local_rtc = get_local_rtc (&err);
