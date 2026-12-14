@@ -1,0 +1,9 @@
+config BR2_PACKAGE_CARLITO
+	bool "carlito"
+	help
+	  Carlito, drawn to Calibri's metrics: documents set in
+	  Office's default font since 2007 keep their line and page
+	  breaks. fontconfig's metric aliases put it in Calibri's
+	  place.
+
+	  https://github.com/googlefonts/carlito
