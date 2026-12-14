@@ -1,0 +1,8 @@
+config BR2_PACKAGE_SELAWIK
+	bool "selawik"
+	help
+	  Selawik, Microsoft's open stand-in for Segoe UI, drawn to
+	  its metrics: Windows apps laid out for Segoe UI keep their
+	  layout. Semilight to Bold, no italics.
+
+	  https://github.com/microsoft/Selawik
