@@ -59,8 +59,15 @@ endmenu
 
 menu "fonts"
 
+    source "$BR2_EXTERNAL_SWIFTLINUXPORTS_PATH/package/fonts/caladea/Config.in"
+    source "$BR2_EXTERNAL_SWIFTLINUXPORTS_PATH/package/fonts/carlito/Config.in"
+    source "$BR2_EXTERNAL_SWIFTLINUXPORTS_PATH/package/fonts/cascadia-code/Config.in"
+    source "$BR2_EXTERNAL_SWIFTLINUXPORTS_PATH/package/fonts/gelasio/Config.in"
     source "$BR2_EXTERNAL_SWIFTLINUXPORTS_PATH/package/fonts/inter/Config.in"
     source "$BR2_EXTERNAL_SWIFTLINUXPORTS_PATH/package/fonts/noto-color-emoji/Config.in"
+    source "$BR2_EXTERNAL_SWIFTLINUXPORTS_PATH/package/fonts/roboto/Config.in"
+    source "$BR2_EXTERNAL_SWIFTLINUXPORTS_PATH/package/fonts/selawik/Config.in"
+    source "$BR2_EXTERNAL_SWIFTLINUXPORTS_PATH/package/fonts/urw-base35-fonts/Config.in"
 
 endmenu
 
