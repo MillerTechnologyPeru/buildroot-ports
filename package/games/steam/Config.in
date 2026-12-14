@@ -2,11 +2,7 @@ config BR2_PACKAGE_STEAM
 	bool "steam"
 	depends on BR2_x86_64 || BR2_aarch64
 	depends on BR2_TOOLCHAIN_USES_GLIBC
-	depends on BR2_PACKAGE_BUSYBOX_SHOW_OTHERS # coreutils
 	select BR2_PACKAGE_BASH # /usr/bin/steam is a bash script
-	# GNU coreutils: the launcher runs readlink -e, which BusyBox's
-	# readlink lacks, and stops there before any window opens.
-	select BR2_PACKAGE_COREUTILS
 	select BR2_PACKAGE_XWAYLAND # Steam's UI is X11
 	# On ARM64 the x86 launcher and x86_64 games run through box64.
 	select BR2_PACKAGE_BOX64 if BR2_aarch64
