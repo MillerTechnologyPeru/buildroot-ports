@@ -1,0 +1,12 @@
+config BR2_PACKAGE_INTER
+	bool "inter"
+	help
+	  Inter, a sans serif drawn for screens after Apple's San
+	  Francisco. Perry draws the Mac and iOS system font in Inter
+	  when fontconfig has it, and in DejaVu Sans otherwise.
+
+	  The static faces, Thin to Black with their italics, are
+	  installed; the Display cut and the variable fonts are left
+	  out.
+
+	  https://rsms.me/inter/
