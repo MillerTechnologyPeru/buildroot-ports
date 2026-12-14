@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream has no releases; this is master.
-CORE_APPS_VERSION = 7fe02bc47604b65a2ba545a732caec97cd95b019
+CORE_APPS_VERSION = 2e47e5ab24717128b02a6aa3fd6daba7189646d1
 CORE_APPS_SITE = $(call github,MillerTechnologyPeru,swift-linux-core-apps,$(CORE_APPS_VERSION))
 CORE_APPS_LICENSE = MIT
 CORE_APPS_LICENSE_FILES = LICENSE
@@ -18,6 +18,7 @@ CORE_APPS_INSTALL_STAGING = YES
 CORE_APPS_CONF_OPTS = \
 	-DCOREAPPS_BUILD_CALCULATOR=$(if $(BR2_PACKAGE_CORE_APPS_CALCULATOR),ON,OFF) \
 	-DCOREAPPS_BUILD_FILES=$(if $(BR2_PACKAGE_CORE_APPS_FILES),ON,OFF) \
+	-DCOREAPPS_BUILD_SOFTWARE=$(if $(BR2_PACKAGE_CORE_APPS_SOFTWARE),ON,OFF) \
 	-DCOREAPPS_BUILD_SETTINGS=$(if $(BR2_PACKAGE_CORE_APPS_SETTINGS),ON,OFF)
 
 # The bundles go on the root filesystem, under /usr/lib/linux-app, where
@@ -44,6 +45,9 @@ define CORE_APPS_INSTALL_TARGET_CMDS
 		$(INSTALL) -D -m 0644 \
 			$(STAGING_DIR)/usr/share/xdg-desktop-portal/portals/cacao-files.portal \
 			$(TARGET_DIR)/usr/share/xdg-desktop-portal/portals/cacao-files.portal)
+	$(if $(BR2_PACKAGE_CORE_APPS_SOFTWARE),\
+		ln -sf ../lib/linux-app/org.pureswift.software.app/run.sh \
+			$(TARGET_DIR)/usr/bin/software)
 	$(if $(BR2_PACKAGE_CORE_APPS_SETTINGS),\
 		ln -sf ../lib/linux-app/org.pureswift.settings.app/run.sh \
 			$(TARGET_DIR)/usr/bin/settings)
