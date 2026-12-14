@@ -45,8 +45,9 @@ ifeq ($(BR2_powerpc),y)
 # libSystem's providers are built on it. Not Security, over swift-crypto,
 # whose BoringSSL builds for little-endian machines only ("Unknown target
 # CPU"). The loader, which translates between Darwin's ppc calling
-# convention and Linux's, and Carbon's provider are built by Perry's own
-# scripts.
+# convention and Linux's, is built by Perry's own script. Carbon's provider
+# is PerryCarbon, built by SwiftPM as the others are: Perry's script for it
+# runs SwiftPM in a container, with a tree's toolchain mounted in.
 PERRY_LOADER = perry
 PERRY_PRODUCTS = \
 	PerrySystem Perryobjc Perrydispatch PerryFoundation PerryCFNetwork \
@@ -54,12 +55,10 @@ PERRY_PRODUCTS = \
 	Perryresolv Perryncurses Perryicucore Perryxar Perrycurl PerryStdCXX PerryBom \
 	PerryOpenAL PerryAudioToolbox PerryAccelerate PerrySystemConfiguration \
 	PerryIOKit PerryOpenGL PerryCoreGraphics PerryQuartzCore PerryAppKit \
-	PerryCoreData
+	PerryCoreData PerryCarbon
 define PERRY_BUILD_LOADER
 	cd $(@D) && PPC_CC=$(TARGET_CC) Scripts/build-ppc-loader.sh
-	cd $(@D) && PPC_CC=$(TARGET_CC) Scripts/build-ppc-carbon.sh
 endef
-PERRY_EXTRA_LIBRARIES = $(@D)/.build/ppc/bin/libPerryCarbon.so
 PERRY_LOADER_FILE = $(@D)/.build/ppc/bin/perry
 else ifeq ($(BR2_arm)$(BR2_i386),y)
 # 32-bit ARM and x86: a 32-bit program runs as its own 32-bit process,
