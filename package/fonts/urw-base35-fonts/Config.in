@@ -1,0 +1,15 @@
+config BR2_PACKAGE_URW_BASE35_FONTS
+	bool "urw-base35-fonts"
+	depends on BR2_PACKAGE_FONTCONFIG
+	help
+	  URW's 2020 versions of the 35 standard PostScript fonts,
+	  drawn to the metrics of Helvetica, Times, Courier, Palatino,
+	  Avant Garde, Bookman, New Century Schoolbook, Zapf Chancery,
+	  Zapf Dingbats and Symbol, as OpenType, with the fontconfig
+	  rules that put each in its original's place. A newer set
+	  than ghostscript-fonts, with Greek and Cyrillic.
+
+	  https://github.com/ArtifexSoftware/urw-base35-fonts
+
+comment "urw-base35-fonts needs fontconfig"
+	depends on !BR2_PACKAGE_FONTCONFIG
