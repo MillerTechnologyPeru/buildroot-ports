@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream has no releases; this is master.
-SWIFT_MEDIA_VERSION = 0ffe688fcd1b9055f742e1fafbfc19b0f939c4bd
+SWIFT_MEDIA_VERSION = 98361feb08df15154f6880e344fcba4e15cdd098
 SWIFT_MEDIA_SITE = $(call github,PureSwift,Media,$(SWIFT_MEDIA_VERSION))
 SWIFT_MEDIA_LICENSE = MIT
 SWIFT_MEDIA_LICENSE_FILES = LICENSE
@@ -25,7 +25,7 @@ SWIFT_MEDIA_C_MODULES = CFFmpeg CFFmpegScale CFFmpegResample CFFmpegFormat CFFmp
 # own directories.
 ifeq ($(BR2_PACKAGE_SWIFT_MEDIA_AVFOUNDATION),y)
 SWIFT_MEDIA_DEPENDENCIES += cacao
-SWIFT_MEDIA_LIBRARIES += CoreAudioTypes CoreVideo CoreMedia VideoToolbox AVFoundation AVKit
+SWIFT_MEDIA_LIBRARIES += CoreAudioTypes CoreVideo CoreMedia VideoToolbox AudioToolbox AVFoundation AVKit
 SWIFT_MEDIA_CONF_OPTS = -DMEDIA_BUILD_AVFOUNDATION=ON
 SWIFT_MEDIA_SWIFT_FLAGS = \
 	-Xcc -I$(STAGING_DIR)/usr/include/cairo \
