@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-SWIFT_AIDL_VERSION = 09132a82f93f5af3821b4f72d66e350f1c0164a5
+SWIFT_AIDL_VERSION = 2220383b18590d42fd21e5a0dafbadf2ecccb938
 SWIFT_AIDL_SITE = $(call github,PureSwift,swift-aidl,$(SWIFT_AIDL_VERSION))
 SWIFT_AIDL_LICENSE = MIT
 SWIFT_AIDL_LICENSE_FILES = LICENSE
