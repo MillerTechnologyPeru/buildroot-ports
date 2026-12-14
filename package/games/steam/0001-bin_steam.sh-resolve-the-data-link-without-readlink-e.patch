@@ -1,0 +1,22 @@
+From: swift-linux
+Subject: [PATCH] bin_steam.sh: resolve the data link without readlink -e
+
+BusyBox's readlink has no -e. It printed its usage, LAUNCHSTEAMDIR
+came out empty, and the launcher stopped with "Couldn't set up Steam
+data". Test that the link leads somewhere, then resolve it with -f.
+
+Upstream: not applicable (BusyBox userland)
+---
+--- a/usr/lib/steam/bin_steam.sh
++++ b/usr/lib/steam/bin_steam.sh
+@@ -135,7 +135,9 @@
+ 	STEAMDATALINK="$STEAMCONFIG/$STEAMPACKAGE"
+ 	STEAMBOOTSTRAP=steam.sh
+ 	# User-controlled, often ~/.local/share/Steam or ~/Steam
+-	LAUNCHSTEAMDIR="$(readlink -e -q "$STEAMDATALINK" || true)"
++	# BusyBox's readlink has no -e: resolve the link only where it leads
++	# somewhere, as readlink -e -q does.
++	LAUNCHSTEAMDIR="$( { [ -e "$STEAMDATALINK" ] && readlink -f "$STEAMDATALINK"; } || true)"
+ 	# Normally 'ubuntu12_32'
+ 	LAUNCHSTEAMPLATFORM="$(detect_platform)"
+ 	# Often in /usr/lib/steam
