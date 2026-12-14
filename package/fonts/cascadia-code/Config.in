@@ -1,0 +1,8 @@
+config BR2_PACKAGE_CASCADIA_CODE
+	bool "cascadia-code"
+	help
+	  Cascadia Code and Cascadia Mono, Microsoft's monospaced
+	  fonts for Windows Terminal and Visual Studio, released
+	  under the OFL. Code has programming ligatures, Mono doesn't.
+
+	  https://github.com/microsoft/cascadia-code
