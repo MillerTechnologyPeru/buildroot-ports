@@ -1,0 +1,8 @@
+config BR2_PACKAGE_NOTO_COLOR_EMOJI
+	bool "noto-color-emoji"
+	help
+	  Google's Noto Color Emoji, the emoji fontconfig falls back
+	  to for every family. Its glyphs are color bitmaps (CBDT),
+	  which FreeType draws when it is built with libpng.
+
+	  https://github.com/googlefonts/noto-emoji
