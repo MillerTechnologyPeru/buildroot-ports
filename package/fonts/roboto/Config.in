@@ -1,0 +1,9 @@
+config BR2_PACKAGE_ROBOTO
+	bool "roboto"
+	help
+	  Roboto, Android's system font, so Android apps, and web
+	  pages that ask for it, are drawn in their own font. The
+	  static faces, Thin to Black with their italics, as Android
+	  ships them.
+
+	  https://github.com/googlefonts/roboto-3-classic
