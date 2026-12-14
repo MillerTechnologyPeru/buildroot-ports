@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream's releases predate its CMake build; this is master.
-SWIFT_FONTCONFIG_VERSION = ac756f917bb6ca7169881168a82ed51e7cda04bb
+SWIFT_FONTCONFIG_VERSION = cd1f5d2f57e946447d4f84d33e67d64111ce3e5d
 SWIFT_FONTCONFIG_SITE = $(call github,PureSwift,FontConfig,$(SWIFT_FONTCONFIG_VERSION))
 SWIFT_FONTCONFIG_LICENSE = MIT
 SWIFT_FONTCONFIG_LICENSE_FILES = LICENSE
