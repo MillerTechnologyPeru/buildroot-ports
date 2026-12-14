@@ -5,8 +5,8 @@ config BR2_PACKAGE_CORE_APPS
 	select BR2_PACKAGE_SWIFT_DBUS
 	help
 	  The core apps for Swift Linux, written in SwiftUI and drawn
-	  with Cacao: Calculator, the file manager and Settings, as
-	  programs.
+	  with Cacao: Calculator, the file manager, the software store
+	  and Settings, as programs.
 
 	  Each installs as an AppRuntime app bundle (format version 1)
 	  in /usr/lib/linux-app/<id>.app, on the root filesystem, with
@@ -28,6 +28,14 @@ config BR2_PACKAGE_CORE_APPS_FILES
 	default y
 	help
 	  The file manager, and the desktop portal's file chooser.
+
+config BR2_PACKAGE_CORE_APPS_SOFTWARE
+	bool "Software"
+	default y
+	help
+	  The software store: browses and searches Flathub, and
+	  installs, updates and removes Flatpak apps and AppRuntime
+	  bundles, through the flatpak and linux-app programs.
 
 config BR2_PACKAGE_CORE_APPS_SETTINGS
 	bool "Settings"
