@@ -23,8 +23,12 @@ define STEAM_EXTRACT_CMDS
 	rm -f $(@D)/data.tar.xz $(@D)/control.tar.* $(@D)/debian-binary
 endef
 
+# The directory is replaced, not copied over: cp -a into one that is
+# already there, on a reinstall, puts the new copy inside the old, as
+# /usr/lib/steam/steam, and leaves the old launcher in use.
 define STEAM_INSTALL_TARGET_CMDS
 	cp -a $(@D)/usr/bin/steam $(TARGET_DIR)/usr/bin/steam
+	rm -rf $(TARGET_DIR)/usr/lib/steam
 	cp -a $(@D)/usr/lib/steam $(TARGET_DIR)/usr/lib/steam
 	$(INSTALL) -D -m 0755 $(STEAM_PKGDIR)/steam-run \
 		$(TARGET_DIR)/usr/bin/steam-run
