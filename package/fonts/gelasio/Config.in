@@ -1,0 +1,9 @@
+config BR2_PACKAGE_GELASIO
+	bool "gelasio"
+	help
+	  Gelasio, drawn to Georgia's metrics, so text set in Georgia
+	  keeps its layout; fontconfig's metric aliases put it in
+	  Georgia's place. The static faces, Regular to Bold with
+	  their italics.
+
+	  https://github.com/googlefonts/gelasio
