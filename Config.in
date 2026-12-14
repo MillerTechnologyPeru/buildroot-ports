@@ -57,6 +57,13 @@ menu "daemons"
 
 endmenu
 
+menu "fonts"
+
+    source "$BR2_EXTERNAL_SWIFTLINUXPORTS_PATH/package/fonts/inter/Config.in"
+    source "$BR2_EXTERNAL_SWIFTLINUXPORTS_PATH/package/fonts/noto-color-emoji/Config.in"
+
+endmenu
+
 menu "games"
 
     source "$BR2_EXTERNAL_SWIFTLINUXPORTS_PATH/package/games/devilutionx/Config.in"
