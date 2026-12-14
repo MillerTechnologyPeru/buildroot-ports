@@ -1,0 +1,8 @@
+config BR2_PACKAGE_CALADEA
+	bool "caladea"
+	help
+	  Caladea, drawn to Cambria's metrics, so documents set in it
+	  keep their line and page breaks. fontconfig's metric aliases
+	  put it in Cambria's place.
+
+	  https://github.com/huertatipografica/Caladea
