@@ -1,0 +1,41 @@
+From: Alsey Coleman Miller <alseycmiller@gmail.com>
+Subject: [PATCH] backend/output: turn sideways panels the right way up
+
+Many handhelds and tablets carry a panel mounted sideways or upside down
+in the case: the original GPD Win's is a portrait panel in a landscape
+device. The kernel knows which panels are, from its quirk table or the
+firmware, and says so in the connector's "panel orientation" property.
+Where the configuration leaves the transformation Normal, use that
+orientation, as sway does.
+
+Signed-off-by: Alsey Coleman Miller <alseycmiller@gmail.com>
+---
+--- a/src/backend/output.c
++++ b/src/backend/output.c
+@@ -33,6 +33,9 @@
+ #define WLR_USE_UNSTABLE
+ #include <wlr/backend/wayland.h>
+ #include <wlr/config.h>
++#if WLR_HAS_DRM_BACKEND
++#include <wlr/backend/drm.h>
++#endif
+ #if WLR_HAS_X11_BACKEND
+ #include <wlr/backend/x11.h>
+ #endif
+@@ -154,6 +157,16 @@
+     // cursor coordinates well. Force it to 'Normal'.
+     enum wl_output_transform transformation =
+         attr_ptr->transformation;
++#if WLR_HAS_DRM_BACKEND
++    // A panel mounted sideways or upside down in its case is turned the
++    // right way up, as the kernel's "panel orientation" property says,
++    // unless the configuration turns it some other way.
++    if (wlr_output_is_drm(wlr_output_ptr) &&
++        transformation == WL_OUTPUT_TRANSFORM_NORMAL) {
++        transformation = wlr_drm_connector_get_panel_orientation(
++            wlr_output_ptr);
++    }
++#endif
+     if (wlr_output_is_x11(wlr_output_ptr) &&
+         transformation != WL_OUTPUT_TRANSFORM_NORMAL) {
+         bs_log(BS_WARNING, "X11 backend: Transformation changed to 'Normal'.");
