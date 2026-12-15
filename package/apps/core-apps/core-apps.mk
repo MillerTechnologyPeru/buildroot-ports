@@ -5,11 +5,11 @@
 ################################################################################
 
 # Upstream has no releases; this is master.
-CORE_APPS_VERSION = 41a1f96ddd65523c4e7ac2360d1a55dd1cbdcfd8
+CORE_APPS_VERSION = d1208c37036e7e7f4e5410d0bd2c034632150b6d
 CORE_APPS_SITE = $(call github,MillerTechnologyPeru,swift-linux-core-apps,$(CORE_APPS_VERSION))
 CORE_APPS_LICENSE = MIT
 CORE_APPS_LICENSE_FILES = LICENSE
-CORE_APPS_DEPENDENCIES = cacao swift-dbus
+CORE_APPS_DEPENDENCIES = cacao swift-dbus swift-fontconfig
 
 # The programs build as the Native flavor, on Cacao; their modules link into
 # them, so nothing is installed for the compiler.
@@ -19,7 +19,8 @@ CORE_APPS_CONF_OPTS = \
 	-DCOREAPPS_BUILD_CALCULATOR=$(if $(BR2_PACKAGE_CORE_APPS_CALCULATOR),ON,OFF) \
 	-DCOREAPPS_BUILD_FILES=$(if $(BR2_PACKAGE_CORE_APPS_FILES),ON,OFF) \
 	-DCOREAPPS_BUILD_SOFTWARE=$(if $(BR2_PACKAGE_CORE_APPS_SOFTWARE),ON,OFF) \
-	-DCOREAPPS_BUILD_SETTINGS=$(if $(BR2_PACKAGE_CORE_APPS_SETTINGS),ON,OFF)
+	-DCOREAPPS_BUILD_SETTINGS=$(if $(BR2_PACKAGE_CORE_APPS_SETTINGS),ON,OFF) \
+	-DCOREAPPS_BUILD_FONT_BOOK=$(if $(BR2_PACKAGE_CORE_APPS_FONT_BOOK),ON,OFF)
 
 # The bundles go on the root filesystem, under /usr/lib/linux-app, where
 # LinuxAppRuntime's runner looks for installed apps, each with its launcher in
@@ -51,6 +52,9 @@ define CORE_APPS_INSTALL_TARGET_CMDS
 	$(if $(BR2_PACKAGE_CORE_APPS_SETTINGS),\
 		ln -sf ../lib/linux-app/org.pureswift.settings.app/run.sh \
 			$(TARGET_DIR)/usr/bin/settings)
+	$(if $(BR2_PACKAGE_CORE_APPS_FONT_BOOK),\
+		ln -sf ../lib/linux-app/org.pureswift.fontbook.app/run.sh \
+			$(TARGET_DIR)/usr/bin/font-book)
 endef
 
 $(eval $(swift-cmake-package))
