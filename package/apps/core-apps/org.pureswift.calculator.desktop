@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Calculator
+Exec=linux-app-host org.pureswift.calculator %u
+Icon=org.pureswift.calculator
+Terminal=false
+Categories=Utility;
+StartupWMClass=org.pureswift.calculator
+X-AppRuntime-Identifier=org.pureswift.calculator
+X-AppRuntime-Version=0.1
