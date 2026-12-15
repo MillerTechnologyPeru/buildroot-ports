@@ -1,0 +1,16 @@
+config BR2_PACKAGE_CUTEFISH_ICON_THEME
+	bool "cutefish-icon-theme"
+	depends on BR2_PACKAGE_HOST_RUSTC_ARCH_SUPPORTS # host-librsvg
+	select BR2_PACKAGE_HICOLOR_ICON_THEME
+	help
+	  CutefishOS' icon theme, based on Colloid, with its drawings
+	  rendered to PNG as the image is built, as
+	  elementary-icon-theme's are: the theme ships SVGs only, and
+	  nothing on the device has to draw one.
+
+	  It installs as Cutefish, and is chosen in Settings, under
+	  Appearance. The icons it draws once for every size are
+	  rendered at 16 to 128 points, for screens with a pixel to
+	  the point and for those with two.
+
+	  https://github.com/cutefishos/icons
