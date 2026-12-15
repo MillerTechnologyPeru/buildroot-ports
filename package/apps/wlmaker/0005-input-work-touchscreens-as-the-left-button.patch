@@ -1,0 +1,305 @@
+From: Alsey Coleman Miller <alseycmiller@gmail.com>
+Subject: [PATCH] input: work touchscreens as the left button
+
+Touchscreens were ignored: the input manager dropped them. Attach them to
+the cursor, and let the first finger move the cursor and press and
+release the left button, so windows, menus and the dock take a tap as a
+click and a drag as a drag.
+
+A touchscreen is taken to be the built-in panel's (eDP, LVDS or DSI), or
+the first screen's, and reports where it was touched across the panel
+as the panel is made. The screen's transform turns the point as it turns
+the picture, so on a panel mounted sideways the finger lands under what
+the screen shows there.
+
+Signed-off-by: Alsey Coleman Miller <alseycmiller@gmail.com>
+---
+--- a/src/input/cursor.c
++++ b/src/input/cursor.c
+@@ -34,6 +34,10 @@
+ #include <wlr/types/wlr_cursor.h>
+ #include <wlr/types/wlr_input_device.h>
+ #include <wlr/types/wlr_keyboard.h>
++#include <wlr/types/wlr_output.h>
++#include <wlr/types/wlr_output_layout.h>
++#include <wlr/types/wlr_touch.h>
++#include <wlr/util/box.h>
+ #include <wlr/types/wlr_seat.h>
+ #include <wlr/types/wlr_xcursor_manager.h>
+ #undef WLR_USE_UNSTABLE
+@@ -78,6 +82,21 @@
+ 
+     /** Whether the current left-button press emulates a right button. */
+     bool                      left_button_emulates_right;
++
++    /** The output layout, to find the screen a touchscreen is on. */
++    struct wlr_output_layout  *wlr_output_layout_ptr;
++    /** Listener for the `touch_down` event of `wlr_cursor`. */
++    struct wl_listener        touch_down_listener;
++    /** Listener for the `touch_motion` event of `wlr_cursor`. */
++    struct wl_listener        touch_motion_listener;
++    /** Listener for the `touch_up` event of `wlr_cursor`. */
++    struct wl_listener        touch_up_listener;
++    /** Listener for the `touch_cancel` event of `wlr_cursor`. */
++    struct wl_listener        touch_cancel_listener;
++    /** Whether a finger is down, working as the left button. */
++    bool                      touch_pressed;
++    /** Which finger that is. */
++    int32_t                   touch_id;
+ };
+ 
+ static void _wlmim_cursor_handle_motion(
+@@ -92,6 +111,18 @@
+ static void _wlmim_cursor_handle_axis(
+     struct wl_listener *listener_ptr,
+     void *data_ptr);
++static void _wlmim_cursor_handle_touch_down(
++    struct wl_listener *listener_ptr,
++    void *data_ptr);
++static void _wlmim_cursor_handle_touch_motion(
++    struct wl_listener *listener_ptr,
++    void *data_ptr);
++static void _wlmim_cursor_handle_touch_up(
++    struct wl_listener *listener_ptr,
++    void *data_ptr);
++static void _wlmim_cursor_handle_touch_cancel(
++    struct wl_listener *listener_ptr,
++    void *data_ptr);
+ static void _wlmim_cursor_handle_frame(
+     struct wl_listener *listener_ptr,
+     void *data_ptr);
+@@ -161,6 +192,7 @@
+     cursor_ptr->wlr_seat_ptr = wlr_seat_ptr;
+     cursor_ptr->root_ptr = root_ptr;
+     cursor_ptr->options = *options_ptr;
++    cursor_ptr->wlr_output_layout_ptr = wlr_output_layout_ptr;
+ 
+     // tinywl: wlr_cursor is a utility tracking the cursor image shown on
+     // screen.
+@@ -211,6 +243,22 @@
+         &cursor_ptr->wlr_cursor_ptr->events.frame,
+         &cursor_ptr->frame_listener,
+         _wlmim_cursor_handle_frame);
++    wlmtk_util_connect_listener_signal(
++        &cursor_ptr->wlr_cursor_ptr->events.touch_down,
++        &cursor_ptr->touch_down_listener,
++        _wlmim_cursor_handle_touch_down);
++    wlmtk_util_connect_listener_signal(
++        &cursor_ptr->wlr_cursor_ptr->events.touch_motion,
++        &cursor_ptr->touch_motion_listener,
++        _wlmim_cursor_handle_touch_motion);
++    wlmtk_util_connect_listener_signal(
++        &cursor_ptr->wlr_cursor_ptr->events.touch_up,
++        &cursor_ptr->touch_up_listener,
++        _wlmim_cursor_handle_touch_up);
++    wlmtk_util_connect_listener_signal(
++        &cursor_ptr->wlr_cursor_ptr->events.touch_cancel,
++        &cursor_ptr->touch_cancel_listener,
++        _wlmim_cursor_handle_touch_cancel);
+ 
+     wlmtk_util_connect_listener_signal(
+         &cursor_ptr->wlr_seat_ptr->events.request_set_cursor,
+@@ -226,6 +274,10 @@
+     wlmtk_util_disconnect_listener(
+         &cursor_ptr->seat_request_set_cursor_listener);
+     if (NULL != cursor_ptr->wlr_cursor_ptr) {
++        wlmtk_util_disconnect_listener(&cursor_ptr->touch_cancel_listener);
++        wlmtk_util_disconnect_listener(&cursor_ptr->touch_up_listener);
++        wlmtk_util_disconnect_listener(&cursor_ptr->touch_motion_listener);
++        wlmtk_util_disconnect_listener(&cursor_ptr->touch_down_listener);
+         wlmtk_util_disconnect_listener(&cursor_ptr->frame_listener);
+         wlmtk_util_disconnect_listener(&cursor_ptr->axis_listener);
+         wlmtk_util_disconnect_listener(&cursor_ptr->button_listener);
+@@ -440,6 +492,177 @@
+ }
+ 
+ /* ------------------------------------------------------------------------- */
++/**
++ * Finds where a touch is in the layout. A touchscreen is the built-in
++ * panel's (eDP, LVDS or DSI), or the first screen's, and reports where it
++ * was touched across the panel as the panel is made; the screen's
++ * transform turns the point as it turns the picture.
++ *
++ * @return false if there is no screen.
++ */
++static bool _wlmim_cursor_touch_point(
++    wlmim_cursor_t *cursor_ptr,
++    double x,
++    double y,
++    double *lx_ptr,
++    double *ly_ptr)
++{
++    struct wlr_output *wlr_output_ptr = NULL;
++    struct wlr_output_layout_output *l_output_ptr;
++    wl_list_for_each(l_output_ptr,
++                     &cursor_ptr->wlr_output_layout_ptr->outputs, link) {
++        const char *name = l_output_ptr->output->name;
++        if (0 == strncmp(name, "eDP", 3) || 0 == strncmp(name, "DSI", 3) ||
++            0 == strncmp(name, "LVDS", 4)) {
++            wlr_output_ptr = l_output_ptr->output;
++            break;
++        }
++        if (NULL == wlr_output_ptr) wlr_output_ptr = l_output_ptr->output;
++    }
++    if (NULL == wlr_output_ptr ||
++        0 >= wlr_output_ptr->width || 0 >= wlr_output_ptr->height) {
++        return false;
++    }
++    struct wlr_box layout_box;
++    wlr_output_layout_get_box(
++        cursor_ptr->wlr_output_layout_ptr, wlr_output_ptr, &layout_box);
++    if (wlr_box_empty(&layout_box)) return false;
++
++    struct wlr_box point = {
++        .x = (int)(x * wlr_output_ptr->width),
++        .y = (int)(y * wlr_output_ptr->height),
++        .width = 1, .height = 1 };
++    struct wlr_box turned;
++    wlr_box_transform(&turned, &point, wlr_output_ptr->transform,
++                      wlr_output_ptr->width, wlr_output_ptr->height);
++    int width, height;
++    wlr_output_transformed_resolution(wlr_output_ptr, &width, &height);
++    *lx_ptr = layout_box.x + (turned.x + 0.5) / width * layout_box.width;
++    *ly_ptr = layout_box.y + (turned.y + 0.5) / height * layout_box.height;
++    return true;
++}
++
++/* ------------------------------------------------------------------------- */
++/** Presses or releases the left button where the cursor is, for a touch. */
++static void _wlmim_cursor_touch_button(
++    wlmim_cursor_t *cursor_ptr,
++    uint32_t time_msec,
++    enum wl_pointer_button_state state)
++{
++    struct wlr_pointer_button_event ev = {
++        .pointer = NULL,
++        .time_msec = time_msec,
++        .button = BTN_LEFT,
++        .state = state };
++    wlmtk_root_pointer_button(cursor_ptr->root_ptr, &ev, 0);
++    wlr_seat_pointer_notify_frame(cursor_ptr->wlr_seat_ptr);
++}
++
++/* ------------------------------------------------------------------------- */
++/**
++ * Handler for the `touch_down` event of `wlr_cursor`: the first finger
++ * moves the cursor there and works as the left button.
++ *
++ * @param listener_ptr
++ * @param data_ptr Points to a `wlr_touch_down_event`.
++ */
++void _wlmim_cursor_handle_touch_down(
++    struct wl_listener *listener_ptr,
++    void *data_ptr)
++{
++    wlmim_cursor_t *cursor_ptr = BS_CONTAINER_OF(
++        listener_ptr, wlmim_cursor_t, touch_down_listener);
++    struct wlr_touch_down_event *event_ptr = data_ptr;
++
++    wlmim_report_activity(cursor_ptr->input_manager_ptr);
++    if (cursor_ptr->touch_pressed) return;
++    double lx, ly;
++    if (!_wlmim_cursor_touch_point(
++            cursor_ptr, event_ptr->x, event_ptr->y, &lx, &ly)) {
++        return;
++    }
++    cursor_ptr->touch_pressed = true;
++    cursor_ptr->touch_id = event_ptr->touch_id;
++    wlr_cursor_warp_closest(cursor_ptr->wlr_cursor_ptr, NULL, lx, ly);
++    _wlmim_cursor_process_motion(cursor_ptr, event_ptr->time_msec);
++    _wlmim_cursor_touch_button(
++        cursor_ptr, event_ptr->time_msec, WL_POINTER_BUTTON_STATE_PRESSED);
++}
++
++/* ------------------------------------------------------------------------- */
++/**
++ * Handler for the `touch_motion` event of `wlr_cursor`.
++ *
++ * @param listener_ptr
++ * @param data_ptr Points to a `wlr_touch_motion_event`.
++ */
++void _wlmim_cursor_handle_touch_motion(
++    struct wl_listener *listener_ptr,
++    void *data_ptr)
++{
++    wlmim_cursor_t *cursor_ptr = BS_CONTAINER_OF(
++        listener_ptr, wlmim_cursor_t, touch_motion_listener);
++    struct wlr_touch_motion_event *event_ptr = data_ptr;
++
++    wlmim_report_activity(cursor_ptr->input_manager_ptr);
++    if (!cursor_ptr->touch_pressed ||
++        event_ptr->touch_id != cursor_ptr->touch_id) return;
++    double lx, ly;
++    if (!_wlmim_cursor_touch_point(
++            cursor_ptr, event_ptr->x, event_ptr->y, &lx, &ly)) {
++        return;
++    }
++    wlr_cursor_warp_closest(cursor_ptr->wlr_cursor_ptr, NULL, lx, ly);
++    _wlmim_cursor_process_motion(cursor_ptr, event_ptr->time_msec);
++    wlr_seat_pointer_notify_frame(cursor_ptr->wlr_seat_ptr);
++}
++
++/* ------------------------------------------------------------------------- */
++/**
++ * Handler for the `touch_up` event of `wlr_cursor`.
++ *
++ * @param listener_ptr
++ * @param data_ptr Points to a `wlr_touch_up_event`.
++ */
++void _wlmim_cursor_handle_touch_up(
++    struct wl_listener *listener_ptr,
++    void *data_ptr)
++{
++    wlmim_cursor_t *cursor_ptr = BS_CONTAINER_OF(
++        listener_ptr, wlmim_cursor_t, touch_up_listener);
++    struct wlr_touch_up_event *event_ptr = data_ptr;
++
++    wlmim_report_activity(cursor_ptr->input_manager_ptr);
++    if (!cursor_ptr->touch_pressed ||
++        event_ptr->touch_id != cursor_ptr->touch_id) return;
++    cursor_ptr->touch_pressed = false;
++    _wlmim_cursor_touch_button(
++        cursor_ptr, event_ptr->time_msec, WL_POINTER_BUTTON_STATE_RELEASED);
++}
++
++/* ------------------------------------------------------------------------- */
++/**
++ * Handler for the `touch_cancel` event of `wlr_cursor`.
++ *
++ * @param listener_ptr
++ * @param data_ptr Points to a `wlr_touch_cancel_event`.
++ */
++void _wlmim_cursor_handle_touch_cancel(
++    struct wl_listener *listener_ptr,
++    void *data_ptr)
++{
++    wlmim_cursor_t *cursor_ptr = BS_CONTAINER_OF(
++        listener_ptr, wlmim_cursor_t, touch_cancel_listener);
++    struct wlr_touch_cancel_event *event_ptr = data_ptr;
++
++    if (!cursor_ptr->touch_pressed ||
++        event_ptr->touch_id != cursor_ptr->touch_id) return;
++    cursor_ptr->touch_pressed = false;
++    _wlmim_cursor_touch_button(
++        cursor_ptr, event_ptr->time_msec, WL_POINTER_BUTTON_STATE_RELEASED);
++}
++
++/* ------------------------------------------------------------------------- */
+ /**
+  * Handler for the `frame` event of `wlr_cursor`.
+  *
+--- a/src/input/manager.c
++++ b/src/input/manager.c
+@@ -370,6 +370,12 @@
+         break;
+ 
+     case WLR_INPUT_DEVICE_TOUCH:
++        // A touchscreen moves the cursor and works as the left button.
++        if (NULL != input_manager_ptr->cursor_ptr) {
++            wlmim_cursor_attach_input_device(
++                input_manager_ptr->cursor_ptr,
++                wlr_input_device_ptr);
++        }
+         break;
+ 
+     case WLR_INPUT_DEVICE_TABLET_PAD:
