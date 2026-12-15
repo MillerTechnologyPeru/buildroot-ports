@@ -1,0 +1,16 @@
+config BR2_PACKAGE_LIBTATSU
+	bool "libtatsu"
+	depends on BR2_TOOLCHAIN_HAS_THREADS
+	depends on BR2_USE_WCHAR # libplist
+	depends on BR2_INSTALL_LIBSTDCPP # libplist
+	select BR2_PACKAGE_LIBCURL
+	select BR2_PACKAGE_LIBPLIST
+	help
+	  Client library for Apple's Tatsu signing server (TSS), which
+	  personalizes firmware and developer disk images for a device.
+
+	  https://libimobiledevice.org
+
+comment "libtatsu needs a toolchain w/ threads, wchar, C++"
+	depends on !BR2_TOOLCHAIN_HAS_THREADS || !BR2_USE_WCHAR || \
+		!BR2_INSTALL_LIBSTDCPP
