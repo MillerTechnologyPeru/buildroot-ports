@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream has no releases; this is master.
-CORE_APPS_VERSION = d1208c37036e7e7f4e5410d0bd2c034632150b6d
+CORE_APPS_VERSION = f13a9c51da165516af972c03630e2e35c5c88c8b
 CORE_APPS_SITE = $(call github,MillerTechnologyPeru,swift-linux-core-apps,$(CORE_APPS_VERSION))
 CORE_APPS_LICENSE = MIT
 CORE_APPS_LICENSE_FILES = LICENSE
@@ -15,12 +15,49 @@ CORE_APPS_DEPENDENCIES = cacao swift-dbus swift-fontconfig
 # them, so nothing is installed for the compiler.
 CORE_APPS_INSTALL_STAGING = YES
 
+# Calculator is a guest (below), not one of the programs.
 CORE_APPS_CONF_OPTS = \
-	-DCOREAPPS_BUILD_CALCULATOR=$(if $(BR2_PACKAGE_CORE_APPS_CALCULATOR),ON,OFF) \
+	-DCOREAPPS_BUILD_CALCULATOR=OFF \
 	-DCOREAPPS_BUILD_FILES=$(if $(BR2_PACKAGE_CORE_APPS_FILES),ON,OFF) \
 	-DCOREAPPS_BUILD_SOFTWARE=$(if $(BR2_PACKAGE_CORE_APPS_SOFTWARE),ON,OFF) \
 	-DCOREAPPS_BUILD_SETTINGS=$(if $(BR2_PACKAGE_CORE_APPS_SETTINGS),ON,OFF) \
 	-DCOREAPPS_BUILD_FONT_BOOK=$(if $(BR2_PACKAGE_CORE_APPS_FONT_BOOK),ON,OFF)
+
+# Calculator is an AppRuntime guest, which LinuxAppRuntime's runner runs:
+# Embedded Swift in a sandboxed bundle. AppRuntime's guest.py builds its
+# bundle from this source and AppRuntime's, offline, with the macro plugins
+# host-app-runtime-macros built, for the one architecture the image runs:
+# no App.wasm, which needs a wasm SDK, and no other slices.
+ifeq ($(BR2_PACKAGE_CORE_APPS_CALCULATOR),y)
+CORE_APPS_DEPENDENCIES += app-runtime host-app-runtime-macros host-python3 linux-app-runtime
+
+CORE_APPS_GUEST_TARGET = $(if $(BR2_x86_64),linux-x86_64,linux-arm64)
+
+define CORE_APPS_BUILD_CALCULATOR
+	rm -rf $(@D)/buildroot-guest
+	cd $(@D) && PATH=$(SWIFT_NATIVE_PATH):$(BR_PATH) \
+	$(HOST_DIR)/bin/python3 $(APP_RUNTIME_DIR)/Scripts/guest.py bundle \
+		--package $(@D) \
+		--manifest $(@D)/Manifests/Calculator/App.swift \
+		--target $(CORE_APPS_GUEST_TARGET) \
+		--dependency AppRuntime=$(APP_RUNTIME_DIR) \
+		--plugin-path $(SWIFT_HOST_PLUGIN_DIR) \
+		--output $(@D)/buildroot-guest
+endef
+CORE_APPS_POST_BUILD_HOOKS += CORE_APPS_BUILD_CALCULATOR
+
+# The bundle, and the desktop entry linux-app writes for an app it
+# installs, which starts it with the runner.
+define CORE_APPS_INSTALL_CALCULATOR
+	rm -rf $(TARGET_DIR)/usr/lib/linux-app/org.pureswift.calculator.app
+	cp -a $(@D)/buildroot-guest/org.pureswift.calculator.app \
+		$(TARGET_DIR)/usr/lib/linux-app/
+	rm -f $(TARGET_DIR)/usr/bin/calculator
+	$(INSTALL) -D -m 0644 $(CORE_APPS_PKGDIR)/org.pureswift.calculator.desktop \
+		$(TARGET_DIR)/usr/share/applications/org.pureswift.calculator.desktop
+endef
+CORE_APPS_POST_INSTALL_TARGET_HOOKS += CORE_APPS_INSTALL_CALCULATOR
+endif
 
 # The bundles go on the root filesystem, under /usr/lib/linux-app, where
 # LinuxAppRuntime's runner looks for installed apps, each with its launcher in
@@ -34,9 +71,6 @@ define CORE_APPS_INSTALL_TARGET_CMDS
 		$(TARGET_DIR)/usr/lib/linux-app/
 	cp -a $(STAGING_DIR)/usr/share/applications/org.pureswift.*.desktop \
 		$(TARGET_DIR)/usr/share/applications/
-	$(if $(BR2_PACKAGE_CORE_APPS_CALCULATOR),\
-		ln -sf ../lib/linux-app/org.pureswift.calculator.app/run.sh \
-			$(TARGET_DIR)/usr/bin/calculator)
 	$(if $(BR2_PACKAGE_CORE_APPS_FILES),\
 		ln -sf ../lib/linux-app/org.pureswift.files.app/run.sh \
 			$(TARGET_DIR)/usr/bin/files; \
