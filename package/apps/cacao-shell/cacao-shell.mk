@@ -5,13 +5,13 @@
 ################################################################################
 
 # Upstream has no releases; this is master.
-CACAO_SHELL_VERSION = 9bea27d078dd486112791e01ca8beab025cd25b6
+CACAO_SHELL_VERSION = fd3c2f4ab79dd1995e55788596627a3a0fd4660c
 CACAO_SHELL_SITE = $(call github,MillerTechnologyPeru,swift-linux-shell,$(CACAO_SHELL_VERSION))
 CACAO_SHELL_LICENSE = MIT
 CACAO_SHELL_LICENSE_FILES = LICENSE
 CACAO_SHELL_DEPENDENCIES = \
 	cacao silica swift-dbus swift-sdl swift-foundation \
-	dbus libxkbcommon linux-pam pulseaudio seatd wayland wlroots
+	dbus libinput libxkbcommon linux-pam pulseaudio seatd wayland wlroots
 
 ifeq ($(BR2_PACKAGE_CACAO_SHELL_GREETD),y)
 CACAO_SHELL_DEPENDENCIES += greetd
@@ -39,6 +39,16 @@ CACAO_SHELL_LIBRARIES = CacaoShellKit
 CACAO_SHELL_EXECUTABLES = \
 	CacaoWindowServer CacaoMenuBar CacaoDock CacaoSettings \
 	CacaoLockScreen CacaoLogin
+
+# A second compositor, with rounded corners and blur. CacaoWindowServer hands
+# over to it, and it hands back on a machine with no GPU.
+ifeq ($(BR2_PACKAGE_CACAO_SHELL_EFFECTS),y)
+CACAO_SHELL_DEPENDENCIES += libegl libgbm scenefx
+CACAO_SHELL_CONF_OPTS += -DCACAO_SHELL_SCENEFX=ON
+CACAO_SHELL_EXECUTABLES += CacaoWindowServerEffects
+else
+CACAO_SHELL_CONF_OPTS += -DCACAO_SHELL_SCENEFX=OFF
+endif
 
 # Beyond the libraries and executables: the session scripts and entries, the
 # portal and D-Bus registrations, the lock screen's PAM service, and the sway
