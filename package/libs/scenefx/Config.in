@@ -1,0 +1,24 @@
+config BR2_PACKAGE_SCENEFX
+	bool "scenefx"
+	depends on !BR2_STATIC_LIBS # wlroots
+	depends on BR2_TOOLCHAIN_HAS_THREADS # wlroots
+	depends on BR2_PACKAGE_HAS_UDEV # wlroots
+	depends on BR2_PACKAGE_HAS_LIBEGL # wlroots
+	depends on BR2_PACKAGE_HAS_LIBGLES # wlroots
+	depends on BR2_PACKAGE_HAS_LIBGBM # wlroots
+	select BR2_PACKAGE_LIBDRM
+	select BR2_PACKAGE_LIBXKBCOMMON
+	select BR2_PACKAGE_PIXMAN
+	select BR2_PACKAGE_WAYLAND
+	select BR2_PACKAGE_WAYLAND_PROTOCOLS
+	select BR2_PACKAGE_WLROOTS
+	help
+	  A replacement for wlroots' scene API with effects: rounded
+	  corners, blur and shadows, drawn with OpenGL ES 2.
+
+	  https://github.com/wlrfx/scenefx
+
+comment "scenefx needs udev, EGL, OpenGL ES and GBM, and a toolchain w/ threads, dynamic library"
+	depends on !BR2_PACKAGE_HAS_UDEV || !BR2_PACKAGE_HAS_LIBEGL || \
+		!BR2_PACKAGE_HAS_LIBGLES || !BR2_PACKAGE_HAS_LIBGBM || \
+		!BR2_TOOLCHAIN_HAS_THREADS || BR2_STATIC_LIBS
