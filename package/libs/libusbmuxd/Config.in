@@ -1,0 +1,17 @@
+config BR2_PACKAGE_LIBUSBMUXD
+	bool "libusbmuxd"
+	depends on BR2_TOOLCHAIN_HAS_THREADS
+	depends on BR2_USE_WCHAR # libplist
+	depends on BR2_INSTALL_LIBSTDCPP # libplist
+	select BR2_PACKAGE_LIBIMOBILEDEVICE_GLUE
+	select BR2_PACKAGE_LIBPLIST
+	help
+	  Client library for usbmuxd, the daemon that multiplexes TCP
+	  connections to iOS devices over USB. Also installs iproxy and
+	  inetcat.
+
+	  https://libimobiledevice.org
+
+comment "libusbmuxd needs a toolchain w/ threads, wchar, C++"
+	depends on !BR2_TOOLCHAIN_HAS_THREADS || !BR2_USE_WCHAR || \
+		!BR2_INSTALL_LIBSTDCPP
