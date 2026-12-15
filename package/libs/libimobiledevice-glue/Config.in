@@ -1,0 +1,15 @@
+config BR2_PACKAGE_LIBIMOBILEDEVICE_GLUE
+	bool "libimobiledevice-glue"
+	depends on BR2_TOOLCHAIN_HAS_THREADS
+	depends on BR2_USE_WCHAR # libplist
+	depends on BR2_INSTALL_LIBSTDCPP # libplist
+	select BR2_PACKAGE_LIBPLIST
+	help
+	  Common code shared by the libimobiledevice libraries: socket,
+	  thread, collection and plist helpers.
+
+	  https://libimobiledevice.org
+
+comment "libimobiledevice-glue needs a toolchain w/ threads, wchar, C++"
+	depends on !BR2_TOOLCHAIN_HAS_THREADS || !BR2_USE_WCHAR || \
+		!BR2_INSTALL_LIBSTDCPP
