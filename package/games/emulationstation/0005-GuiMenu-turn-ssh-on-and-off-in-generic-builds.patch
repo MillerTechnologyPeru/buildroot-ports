@@ -1,0 +1,42 @@
+From: Alsey Coleman Miller <alseycmiller@gmail.com>
+Subject: [PATCH] GuiMenu: turn ssh on and off in generic builds
+
+The NETWORK SERVICES group, ENABLE SSH among it, is only built for the
+upstream distributions, whose rows run systemctl and keep their state in
+paths of their own.
+
+Where the platform ships /usr/bin/sshctl, offer ENABLE SSH in generic
+builds: it shows whether the server is on, as "sshctl" prints it, and
+runs "sshctl on" or "sshctl off", which start or stop it and keep the
+choice across reboots. A failed change says so.
+
+Signed-off-by: Alsey Coleman Miller <alseycmiller@gmail.com>
+---
+--- a/es-app/src/guis/GuiMenu.cpp
++++ b/es-app/src/guis/GuiMenu.cpp
+@@ -5496,6 +5496,25 @@
+ 		SystemConf::getInstance()->set("simplehttp.enabled", simplehttpenabled ? "1" : "0");
+ 	});
+ 
++#elif !WIN32
++	// The Secure Shell server, through the platform's sshctl helper, which
++	// starts or stops it and keeps the choice across reboots.
++	if (Utils::FileSystem::exists("/usr/bin/sshctl"))
++	{
++		s->addGroup(_("NETWORK SERVICES"));
++
++		auto sshd_enabled = std::make_shared<SwitchComponent>(mWindow);
++		sshd_enabled->setState(Utils::String::trim(Utils::Platform::GetShOutput("/usr/bin/sshctl")) == "on");
++		s->addWithLabel(_("ENABLE SSH"), sshd_enabled);
++		sshd_enabled->setOnChangedCallback([window, sshd_enabled]
++		{
++			// Not switched back on failure: setState calls this again. The
++			// menu reads the server's state each time it opens.
++			const char* command = sshd_enabled->getState() ? "/usr/bin/sshctl on >/dev/null 2>&1" : "/usr/bin/sshctl off >/dev/null 2>&1";
++			if (system(command) != 0)
++				window->pushGui(new GuiMsgBox(window, _("SSH COULDN'T BE CHANGED."), _("OK")));
++		});
++	}
+ #endif
+ 
+ 	const std::string usbGadgetScript = "/usr/bin/usbgadget";
