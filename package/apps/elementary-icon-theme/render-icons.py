@@ -5,14 +5,16 @@
 
 SOURCE is the theme as it installs: one directory of drawings for each
 context and size (apps/48, status/symbolic, ...), each drawn to be shown at
-that size, and an index that calls them scalable. DESTINATION gets the
+that size, and an index that may call them scalable. DESTINATION gets the
 same icons as PNG files, each drawn at the size its directory was made for,
 once at a pixel to the point (apps/48) and once at two (apps@2x/48), and
 an index that names each directory's size and scale, so an icon is looked
 up as it was before.
 
 The symbolic icons are drawn once for every size. They are rendered at
-SYMBOLIC_SIZES, into symbolic-16, symbolic-24 and so on.
+SYMBOLIC_SIZES, into symbolic-16, symbolic-24 and so on. A theme may draw
+its other icons once too (apps/scalable): those are rendered at
+SCALABLE_SIZES, from the least size the index shows them at.
 
 Icons that are links to others stay links, to the PNG of the icon they
 named. Where that icon isn't rendered, the link's own drawing is. Meson
@@ -30,6 +32,7 @@ import sys
 
 SCALES = (1, 2)
 SYMBOLIC_SIZES = (16, 24, 32, 48)
+SCALABLE_SIZES = (16, 24, 32, 48, 64, 128)
 
 
 def read_index(source):
@@ -55,6 +58,10 @@ def directories(index):
         context = index.get(directory, "Context", fallback="")
         if name == "symbolic":
             found.append((folder, name, SYMBOLIC_SIZES, context))
+        elif name == "scalable":
+            least = index.getint(directory, "MinSize", fallback=0)
+            sizes = tuple(size for size in SCALABLE_SIZES if size >= least)
+            found.append((folder, name, sizes, context))
         elif name.isdigit():
             found.append((folder, name, (int(name),), context))
     return found
@@ -62,7 +69,7 @@ def directories(index):
 
 def output_directory(context, name, size, scale):
     folder = context if scale == 1 else "%s@%dx" % (context, scale)
-    leaf = "symbolic-%d" % size if name == "symbolic" else str(size)
+    leaf = str(size) if name.isdigit() else "%s-%d" % (name, size)
     return os.path.join(folder, leaf)
 
 
