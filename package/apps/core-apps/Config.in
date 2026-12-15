@@ -6,8 +6,9 @@ config BR2_PACKAGE_CORE_APPS
 	select BR2_PACKAGE_SWIFT_FONTCONFIG
 	help
 	  The core apps for Swift Linux, written in SwiftUI and drawn
-	  with Cacao: Calculator, the file manager, the software store,
-	  Settings and Font Book, as programs.
+	  with Cacao: the file manager, the software store, Settings
+	  and Font Book, as programs, and Calculator, as an AppRuntime
+	  guest.
 
 	  Each installs as an AppRuntime app bundle (format version 1)
 	  in /usr/lib/linux-app/<id>.app, on the root filesystem, with
@@ -21,8 +22,15 @@ if BR2_PACKAGE_CORE_APPS
 config BR2_PACKAGE_CORE_APPS_CALCULATOR
 	bool "Calculator"
 	default y
+	# The guest's Embedded Swift: the toolchain has no standard
+	# library yet for 32-bit PowerPC Linux guests.
+	depends on BR2_x86_64 || BR2_aarch64
+	select BR2_PACKAGE_LINUX_APP_RUNTIME
 	help
 	  Adds, subtracts, multiplies and divides.
+
+	  An AppRuntime guest, which LinuxAppRuntime's runner runs:
+	  its bundle holds the code for this architecture alone.
 
 config BR2_PACKAGE_CORE_APPS_FILES
 	bool "Files"
