@@ -10,6 +10,7 @@ config BR2_PACKAGE_CACAO_SHELL
 	depends on BR2_PACKAGE_HAS_LIBGBM # wlroots
 	select BR2_PACKAGE_CACAO
 	select BR2_PACKAGE_DBUS
+	select BR2_PACKAGE_LIBINPUT
 	select BR2_PACKAGE_LIBXKBCOMMON
 	# The keymaps libxkbcommon reads at run time: without them the
 	# compositor has no keyboard and SDL cannot make an XKB context.
@@ -47,6 +48,18 @@ config BR2_PACKAGE_CACAO_SHELL_GREETD
 	  Log in through greetd, with the shell's own greeter
 	  (cacao-greeter) as its login screen, instead of starting the
 	  session by autologin on the first console.
+
+config BR2_PACKAGE_CACAO_SHELL_EFFECTS
+	bool "rounded corners and blur"
+	default y
+	select BR2_PACKAGE_SCENEFX
+	help
+	  Round the windows' corners, and blur the desktop behind the
+	  dock, the menu bar and the grid of apps, with a second
+	  compositor on SceneFX. A machine with no GPU, or a session
+	  with WLR_RENDERER=pixman, runs the one without.
+
+	  The effects setting is off at first on PowerPC.
 
 endif
 

@@ -1,0 +1,135 @@
+From: Swift Linux <noreply@localhost>
+Subject: [PATCH] fx_renderer: round corners on GPUs with small fragment shaders
+
+The fragment shader for a texture with rounded corners takes 149 arithmetic
+instructions on a Radeon 9550, as in the last iBook G4, which has 64. Mesa's
+r300 driver reports that the program linked and draws black with it, so every
+window with rounded corners would be black.
+
+Use a shorter shader there, which leaves out the clipped region and fits. GLES
+2 has no query for the instructions, so GPUs like it are told by their room for
+uniforms: 32 vectors, where the generation after has 256.
+---
+diff --git a/render/fx_renderer/shaders.c b/render/fx_renderer/shaders.c
+index 51cfe90..bb21293 100644
+--- a/render/fx_renderer/shaders.c
++++ b/render/fx_renderer/shaders.c
+@@ -16,6 +16,7 @@
+ #include "quad_round_frag_src.h"
+ #include "quad_grad_round_frag_src.h"
+ #include "tex_frag_src.h"
++#include "tex_small_frag_src.h"
+ #include "box_shadow_frag_src.h"
+ #include "blur1_frag_src.h"
+ #include "blur2_frag_src.h"
+@@ -240,14 +241,30 @@ bool link_quad_grad_round_program(struct quad_grad_round_shader *shader, int max
+ 	return true;
+ }
+ 
++// Whether a fragment shader can't have the instructions tex.frag's corners
++// take. GLES 2 has no query for that, and a driver may say such a shader
++// linked and draw black with it, so it's told by the room for uniforms: the
++// Radeon 9500 to X850 have 32 vectors and 64 instructions, and GPUs with
++// fewer limits have more of both.
++static bool has_small_fragment_shaders(void) {
++	GLint vectors = 0;
++	glGetIntegerv(GL_MAX_FRAGMENT_UNIFORM_VECTORS, &vectors);
++	return vectors > 0 && vectors <= 32;
++}
++
+ bool link_tex_program(struct tex_shader *shader, enum fx_tex_shader_source source,
+ 		bool effects) {
+ 	GLchar frag_src_part[4096];
+ 	GLchar frag_src[8192];
+-	snprintf(frag_src_part, sizeof(frag_src_part),
+-		tex_frag_src, source, effects);
+-	snprintf(frag_src, sizeof(frag_src),
+-		"%s\n%s\n", frag_src_part, effects ? corner_alpha_frag_src : "");
++	if (effects && has_small_fragment_shaders()) {
++		// The uniforms it lacks have no location, and setting those does nothing
++		snprintf(frag_src, sizeof(frag_src), tex_small_frag_src, source);
++	} else {
++		snprintf(frag_src_part, sizeof(frag_src_part),
++			tex_frag_src, source, effects);
++		snprintf(frag_src, sizeof(frag_src),
++			"%s\n%s\n", frag_src_part, effects ? corner_alpha_frag_src : "");
++	}
+ 
+ 	GLuint prog;
+ 	shader->program = prog = link_program(frag_src);
+diff --git a/render/fx_renderer/shaders/meson.build b/render/fx_renderer/shaders/meson.build
+index 1bafd4f..2ee7524 100644
+--- a/render/fx_renderer/shaders/meson.build
++++ b/render/fx_renderer/shaders/meson.build
+@@ -10,6 +10,7 @@ shaders = [
+ 	'quad_round.frag',
+ 	'quad_grad_round.frag',
+ 	'tex.frag',
++	'tex_small.frag',
+ 	'box_shadow.frag',
+ 	'blur1.frag',
+ 	'blur2.frag',
+diff --git a/render/fx_renderer/shaders/tex_small.frag b/render/fx_renderer/shaders/tex_small.frag
+new file mode 100644
+index 0000000..5bf3618
+--- /dev/null
++++ b/render/fx_renderer/shaders/tex_small.frag
+@@ -0,0 +1,58 @@
++// tex.frag's rounded corners, for GPUs whose fragment shaders are limited to
++// a few dozen instructions, such as the Radeon 9500 to 9800's 64. It has no
++// clipped region, and no discard.
++
++#define SOURCE %d
++
++#define SOURCE_TEXTURE_RGBA 1
++#define SOURCE_TEXTURE_RGBX 2
++#define SOURCE_TEXTURE_EXTERNAL 3
++
++#if SOURCE == SOURCE_TEXTURE_EXTERNAL
++#extension GL_OES_EGL_image_external : require
++#endif
++
++#ifdef GL_FRAGMENT_PRECISION_HIGH
++precision highp float;
++#else
++precision mediump float;
++#endif
++
++varying vec2 v_texcoord;
++
++#if SOURCE == SOURCE_TEXTURE_EXTERNAL
++uniform samplerExternalOES tex;
++#else
++uniform sampler2D tex;
++#endif
++
++uniform float alpha;
++uniform vec2 size;
++uniform vec2 position;
++uniform float radius_top_left;
++uniform float radius_top_right;
++uniform float radius_bottom_left;
++uniform float radius_bottom_right;
++
++void main() {
++	vec2 middle = size * 0.5;
++	vec2 from_middle = gl_FragCoord.xy - position - middle;
++
++	// The radius of the corner in this quarter
++	vec2 side = step(0.0, from_middle);
++	float radius = mix(
++		mix(radius_top_left, radius_top_right, side.x),
++		mix(radius_bottom_left, radius_bottom_right, side.x),
++		side.y
++	);
++
++	vec2 q = abs(from_middle) - middle + radius;
++	float dist = min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - radius;
++
++#if SOURCE == SOURCE_TEXTURE_RGBX
++	vec4 color = vec4(texture2D(tex, v_texcoord).rgb, 1.0);
++#else
++	vec4 color = texture2D(tex, v_texcoord);
++#endif
++	gl_FragColor = color * alpha * clamp(0.5 - dist, 0.0, 1.0);
++}
