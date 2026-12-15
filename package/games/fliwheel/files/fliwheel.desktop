@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=fliwheel
+Comment=Play iPod click-wheel games
+Exec=fliwheel
+Icon=io.github.fliwheel
+Terminal=false
+Categories=Game;Emulator;
