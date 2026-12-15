@@ -1,0 +1,26 @@
+config BR2_PACKAGE_FLIWHEEL
+	bool "fliwheel"
+	# Built from source with cargo. ring (rustls' crypto, for the
+	# update check and the firmware download) carries assembly for
+	# these two only among the architectures the images build.
+	depends on BR2_x86_64 || BR2_aarch64
+	depends on BR2_TOOLCHAIN_USES_GLIBC
+	depends on BR2_PACKAGE_HOST_RUSTC_TARGET_ARCH_SUPPORTS
+	select BR2_PACKAGE_HOST_RUSTC
+	select BR2_PACKAGE_ALSA_LIB
+	help
+	  fliwheel, an emulator for iPod click-wheel games: it runs a
+	  game's ARM code and stands in for the iPod's game runtime
+	  (OpenGL ES, audio, files, the click wheel) with high-level
+	  emulation. It ships no games and no keys.
+
+	  This is the desktop frontend (eapp): a library launcher and
+	  one window per game, drawn with minifb, which loads Wayland
+	  or X11 at run time.
+
+	  https://github.com/xXJSONDeruloXx/fliwheel
+
+comment "fliwheel needs an x86_64/aarch64 glibc toolchain with Rust support"
+	depends on !(BR2_x86_64 || BR2_aarch64) || \
+		!BR2_TOOLCHAIN_USES_GLIBC || \
+		!BR2_PACKAGE_HOST_RUSTC_TARGET_ARCH_SUPPORTS
