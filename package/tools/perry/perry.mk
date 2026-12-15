@@ -179,6 +179,13 @@ endef
 PERRY_LOADER_FILE = $(PERRY_SWIFTPM_DIR)/perry
 endif
 
+# On 64-bit targets use MediaCore for CoreMedia time arithmetic. The 32-bit
+# and PowerPC providers retain the self-contained implementation.
+ifneq ($(filter y,$(BR2_aarch64) $(BR2_x86_64)),)
+PERRY_DEPENDENCIES += swift-media
+PERRY_SWIFTPM_ENV_EXTRA += PERRY_MEDIA=1
+endif
+
 # Accelerate's provider is BLAS and LAPACK over OpenBLAS, which Buildroot
 # offers only for the CPUs it has a target for: without it, no Accelerate.
 ifeq ($(BR2_PACKAGE_OPENBLAS),y)

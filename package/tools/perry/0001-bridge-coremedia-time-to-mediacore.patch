@@ -1,0 +1,206 @@
+diff --git a/Package.swift b/Package.swift
+index aef0137..50bd1fa 100644
+--- a/Package.swift
++++ b/Package.swift
+@@ -826,6 +826,16 @@ let package = Package(
+     ]
+ )
+ 
++// Opt into MediaCore when the system image supplies PureSwift/Media.
++if Context.environment["PERRY_MEDIA"] == "1" {
++    package.dependencies.append(.package(url: "https://github.com/PureSwift/Media.git",
++                                         revision: "c2ee197481fe5e9a7e4031288f4dd79242edce14"))
++    if let index = package.targets.firstIndex(where: { $0.name == "PerryAVFoundation" }) {
++        package.targets[index].dependencies.append(.product(name: "MediaCore", package: "Media"))
++        package.targets[index].swiftSettings = (package.targets[index].swiftSettings ?? []) + [.define("PERRY_MEDIA")]
++    }
++}
++
+ // PERRY_SYSTEM_PACKAGES=1 builds against the Swift libraries a system image (Buildroot) installs as shared
+ // libraries in the compiler's resource directory, rather than compiling a copy of each package into every
+ // provider that uses it: the modules are found where the compiler finds its own, and the libraries are linked
+diff --git a/Sources/PerryAVFoundation/MediaTimeBridge.swift b/Sources/PerryAVFoundation/MediaTimeBridge.swift
+new file mode 100644
+index 0000000..95bc48d
+--- /dev/null
++++ b/Sources/PerryAVFoundation/MediaTimeBridge.swift
+@@ -0,0 +1,64 @@
++#if PERRY_MEDIA
++import CPerryMedia
++import MediaCore
++
++/// Converts between the Darwin C layout and MediaCore's Swift time model.
++/// Epochs remain at the ABI boundary because MediaTime has no epoch field.
++enum PerryMediaTimeBridge {
++    static func native(_ time: CMTime) -> MediaTime {
++        guard time.flags & 1 != 0 else { return .invalid }
++        var result: MediaTime
++        if time.flags & 4 != 0 { result = .positiveInfinity }
++        else if time.flags & 8 != 0 { result = .negativeInfinity }
++        else if time.flags & 16 != 0 { result = .indefinite }
++        else { result = MediaTime(value: time.value, timescale: time.timescale) }
++        result.hasBeenRounded = time.flags & 2 != 0
++        return result
++    }
++
++    static func darwin(_ time: MediaTime, epoch: Int64 = 0) -> CMTime {
++        let flags: UInt32
++        switch time.kind {
++        case .numeric: flags = 1
++        case .positiveInfinity: flags = 1 | 4
++        case .negativeInfinity: flags = 1 | 8
++        case .indefinite: flags = 1 | 16
++        case .invalid: return CMTime(value: 0, timescale: 0, flags: 0, epoch: 0)
++        }
++        return CMTime(value: time.value, timescale: time.timescale,
++                      flags: flags | (time.hasBeenRounded ? 2 : 0), epoch: epoch)
++    }
++
++    static func seconds(_ seconds: Double, timescale: Int32) -> CMTime {
++        darwin(MediaTime(seconds: seconds, timescale: timescale))
++    }
++
++    static func combine(_ a: CMTime, _ b: CMTime, subtracting: Bool, epoch: Int64) -> CMTime {
++        let lhs = native(a), rhs = native(b)
++        return darwin(subtracting ? lhs - rhs : lhs + rhs, epoch: epoch)
++    }
++
++    static func multiply(_ time: CMTime, by multiplier: Int64) -> CMTime {
++        darwin(native(time) * multiplier, epoch: time.epoch)
++    }
++
++    static func convert(_ time: CMTime, to scale: Int32, method: UInt32) -> CMTime {
++        let rounding: MediaTime.Rounding
++        switch method {
++        case 1: rounding = .halfAwayFromZero
++        case 2, 4: rounding = .towardZero
++        case 3: rounding = .awayFromZero
++        case 5: rounding = .towardPositiveInfinity
++        case 6: rounding = .towardNegativeInfinity
++        default: return CMTime(value: 0, timescale: 0, flags: 0, epoch: 0)
++        }
++        let input = native(time)
++        var output = input.converted(to: scale, rounding: rounding)
++        // QuickTime rounds toward zero except when that would turn a nonzero time into zero.
++        if method == 4, input.isNumeric, input.value != 0, output.isNumeric, output.value == 0 {
++            output = input.converted(to: scale, rounding: .awayFromZero)
++        }
++        return darwin(output, epoch: time.epoch)
++    }
++}
++#endif
+diff --git a/Sources/PerryAVFoundation/Time.swift b/Sources/PerryAVFoundation/Time.swift
+index 73315d9..f7fd668 100644
+--- a/Sources/PerryAVFoundation/Time.swift
++++ b/Sources/PerryAVFoundation/Time.swift
+@@ -19,6 +19,9 @@ extension CMTime: ObjCScalar {
+     static let scale: Int32 = 90000
+ 
+     init(seconds: Double, timescale: Int32 = CMTime.scale) {
++        #if PERRY_MEDIA
++        self = PerryMediaTimeBridge.seconds(seconds, timescale: timescale)
++        #else
+         guard seconds.isFinite, timescale > 0 else {
+             self = seconds == .infinity ? CMTime(value: 0, timescale: 0, flags: CMTime.valid | CMTime.positiveInfinity, epoch: 0)
+                 : seconds == -.infinity ? CMTime(value: 0, timescale: 0, flags: CMTime.valid | CMTime.negativeInfinity, epoch: 0)
+@@ -26,6 +29,7 @@ extension CMTime: ObjCScalar {
+             return
+         }
+         self.init(value: Int64((seconds * Double(timescale)).rounded()), timescale: timescale, flags: CMTime.valid, epoch: 0)
++        #endif
+     }
+ 
+     /// A time with a value: valid, and neither infinite nor indefinite.
+@@ -156,6 +160,11 @@ private func combine(_ a: CMTime, _ b: CMTime, subtracting: Bool) -> CMTime {
+     else if a.epoch == 0 { epoch = b.epoch }
+     else if b.epoch == 0 { epoch = a.epoch }
+     else { return .invalid }
++    #if PERRY_MEDIA
++    let result = PerryMediaTimeBridge.combine(a, b, subtracting: subtracting, epoch: epoch)
++    // Retain the ABI provider's lower-timescale fallback if MediaCore overflows.
++    if result.flags & (CMTime.positiveInfinity | CMTime.negativeInfinity) == 0 { return result }
++    #endif
+     let (s, t) = (Int64(a.timescale), Int64(b.timescale))
+     let multiple = s / greatestCommonDivisor(s, t) * t
+     let rounded = (a.flags | b.flags) & CMTime.hasBeenRounded
+@@ -188,7 +197,11 @@ private func combine(_ a: CMTime, _ b: CMTime, subtracting: Bool) -> CMTime {
+ 
+ @c(_CMTimeMultiply) public func CMTimeMultiply(_ time: CMTime, _ multiplier: Int32) -> CMTime {
+     guard time.isNumeric else { return time }
++    #if PERRY_MEDIA
++    return PerryMediaTimeBridge.multiply(time, by: Int64(multiplier))
++    #else
+     return CMTime(value: time.value &* Int64(multiplier), timescale: time.timescale, flags: time.flags, epoch: time.epoch)
++    #endif
+ }
+ 
+ @c(_CMTimeMultiplyByFloat64) public func CMTimeMultiplyByFloat64(_ time: CMTime, _ multiplier: Double) -> CMTime {
+@@ -201,9 +214,13 @@ private func combine(_ a: CMTime, _ b: CMTime, subtracting: Bool) -> CMTime {
+     return CMTime(value: time.value &* Int64(multiplier) / Int64(divisor), timescale: time.timescale, flags: time.flags, epoch: time.epoch)
+ }
+ 
+-/// The rounding method is not looked at: to the nearest.
++/// Convert to another timescale using the requested rounding method.
+ @c(_CMTimeConvertScale) public func CMTimeConvertScale(_ time: CMTime, _ timescale: Int32, _ method: UInt32) -> CMTime {
+-    time.converted(to: timescale)
++    #if PERRY_MEDIA
++    return PerryMediaTimeBridge.convert(time, to: timescale, method: method)
++    #else
++    return time.converted(to: timescale)
++    #endif
+ }
+ 
+ @c(_CMTimeAbsoluteValue) public func CMTimeAbsoluteValue(_ time: CMTime) -> CMTime {
+@@ -515,11 +532,27 @@ public func CMSampleBufferGetFormatDescription(_ buffer: UnsafeMutableRawPointer
+ }
+ 
+ @c(_CMSampleBufferGetPresentationTimeStamp) public func CMSampleBufferGetPresentationTimeStamp(_ buffer: UnsafeMutableRawPointer?) -> CMTime {
+-    SampleBuffer.states[buffer]?.timings.first?.presentationTimeStamp ?? .invalid
++    #if PERRY_MEDIA
++    guard let timings = SampleBuffer.states[buffer]?.timings, let first = timings.first else { return .invalid }
++    return timings.dropFirst().reduce(first.presentationTimeStamp) {
++        CMTimeMinimum($0, $1.presentationTimeStamp)
++    }
++    #else
++    return SampleBuffer.states[buffer]?.timings.first?.presentationTimeStamp ?? .invalid
++    #endif
+ }
+ 
+ @c(_CMSampleBufferGetDuration) public func CMSampleBufferGetDuration(_ buffer: UnsafeMutableRawPointer?) -> CMTime {
+-    SampleBuffer.states[buffer]?.timings.first?.duration ?? .invalid
++    #if PERRY_MEDIA
++    guard let state = SampleBuffer.states[buffer], state.count > 0, let first = state.timings.first else { return .invalid }
++    if state.timings.count == 1 {
++        return PerryMediaTimeBridge.multiply(first.duration, by: Int64(state.count))
++    }
++    guard state.timings.count == state.count else { return .invalid }
++    return state.timings.dropFirst().reduce(first.duration) { CMTimeAdd($0, $1.duration) }
++    #else
++    return SampleBuffer.states[buffer]?.timings.first?.duration ?? .invalid
++    #endif
+ }
+ 
+ /// One timing entry stands for every sample.
+@@ -528,7 +561,22 @@ public func CMSampleBufferGetSampleTimingInfo(_ buffer: UnsafeMutableRawPointer?
+                                               _ out: UnsafeMutablePointer<CMSampleTimingInfo>?) -> Int32 {
+     guard let state = SampleBuffer.states[buffer], let out else { return -12730 }
+     guard !state.timings.isEmpty, index >= 0, index < max(state.count, state.timings.count) else { return -12736 }   // kCMSampleBufferError_BufferHasNoSampleTimingInfo
++    #if PERRY_MEDIA
++    guard index < state.count, state.timings.count == 1 || index < state.timings.count else { return -12736 }
++    if state.timings.count == 1 {
++        var timing = state.timings[0]
++        if index > 0 {
++            let offset = PerryMediaTimeBridge.multiply(timing.duration, by: Int64(index))
++            timing.presentationTimeStamp = CMTimeAdd(timing.presentationTimeStamp, offset)
++            timing.decodeTimeStamp = CMTimeAdd(timing.decodeTimeStamp, offset)
++        }
++        out.pointee = timing
++    } else {
++        out.pointee = state.timings[index]
++    }
++    #else
+     out.pointee = state.timings[state.timings.count == 1 ? 0 : index]
++    #endif
+     return 0
+ }
+ 
