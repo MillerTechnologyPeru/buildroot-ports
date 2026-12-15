@@ -1,0 +1,20 @@
+config BR2_PACKAGE_APP_RUNTIME
+	bool "app-runtime"
+	depends on BR2_PACKAGE_SWIFT
+	select BR2_PACKAGE_SWIFT_FOUNDATION
+	select BR2_PACKAGE_SWIFT_BLUETOOTH
+	select BR2_PACKAGE_SWIFT_COREMODEL
+	help
+	  AppRuntime's host runtime: the libraries a host, such as
+	  LinuxAppRuntime's runner, links to load an app's code and
+	  answer the contracts it calls, from files and fonts to
+	  Bluetooth, location and the SwiftUI the app draws with.
+
+	  Each is a shared library in the Swift resource directory,
+	  like the system's own. The compiler plugins for its macros
+	  are built for the build machine (host-app-runtime-macros).
+
+	  https://github.com/PureSwift/AppRuntime
+
+comment "app-runtime needs the Swift runtime (the buildroot-swift external)"
+	depends on !BR2_PACKAGE_SWIFT
