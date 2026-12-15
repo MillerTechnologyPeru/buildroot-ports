@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream has no releases; this is master.
-SWIFT_GRAPHITE_VERSION = 7da1acdce4762048714dfc9d30fabd748ec3460e
+SWIFT_GRAPHITE_VERSION = 4784f58292de02ac8b64e3d377d506eb53f90134
 SWIFT_GRAPHITE_SITE = $(call github,PureSwift,Graphite,$(SWIFT_GRAPHITE_VERSION))
 SWIFT_GRAPHITE_LICENSE = MIT
 SWIFT_GRAPHITE_LICENSE_FILES = LICENSE
@@ -15,7 +15,7 @@ SWIFT_GRAPHITE_DEPENDENCIES = swift-foundation swift-system swift-freetype
 SWIFT_GRAPHITE_LIBRARIES = \
 	Graphite GraphiteCore GraphiteTasks GraphiteFiles GraphiteResources \
 	GraphiteEvents GraphiteAutomation Graphite2D GraphiteText GraphiteSound \
-	GraphiteWindows GraphiteMenus GraphiteControls GraphiteDialogs \
+	GraphiteWindows GraphiteMenus GraphiteControls GraphiteAppearance GraphiteDialogs \
 	GraphiteMemory GraphiteMixedMode
 
 SWIFT_GRAPHITE_CONF_OPTS = -DGRAPHITE_FREETYPE=ON
