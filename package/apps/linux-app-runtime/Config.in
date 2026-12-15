@@ -1,0 +1,32 @@
+config BR2_PACKAGE_LINUX_APP_RUNTIME
+	bool "linux-app-runtime"
+	depends on BR2_PACKAGE_SWIFT
+	depends on BR2_USE_MMU # cacao
+	depends on !BR2_STATIC_LIBS # cacao
+	depends on BR2_TOOLCHAIN_HAS_THREADS # cacao
+	depends on BR2_PACKAGE_WAYLAND # cacao
+	select BR2_PACKAGE_APP_RUNTIME
+	select BR2_PACKAGE_CACAO
+	select BR2_PACKAGE_SWIFT_WEBKIT
+	select BR2_PACKAGE_SWIFT_DBUS
+	select BR2_PACKAGE_SWIFT_COREMODEL
+	select BR2_PACKAGE_SWIFT_COREMODEL_SQLITE
+	select BR2_PACKAGE_SWIFT_SQLITE
+	select BR2_PACKAGE_SWIFT_FREETYPE
+	select BR2_PACKAGE_SWIFT_HARFBUZZ
+	select BR2_PACKAGE_SWIFT_FONTCONFIG
+	select BR2_PACKAGE_SWIFT_CRYPTO
+	select BR2_PACKAGE_SWIFT_ARGUMENT_PARSER
+	help
+	  LinuxAppRuntime: runs AppRuntime apps. linux-app-host loads
+	  an app's code, its bundle's libapp.so, and draws it with
+	  Cacao; linux-app installs, packages and checks app bundles.
+
+	  Apps are found by their identifier in lib/linux-app under
+	  the user's ~/.local, /usr/local, /var and /usr:
+	  linux-app-host org.example.app.
+
+	  https://github.com/PureSwift/LinuxAppRuntime
+
+comment "linux-app-runtime needs the Swift runtime (the buildroot-swift external) and wayland"
+	depends on !BR2_PACKAGE_SWIFT || !BR2_PACKAGE_WAYLAND
