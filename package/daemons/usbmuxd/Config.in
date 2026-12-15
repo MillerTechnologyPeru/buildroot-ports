@@ -1,0 +1,23 @@
+config BR2_PACKAGE_USBMUXD
+	bool "usbmuxd"
+	depends on BR2_PACKAGE_HAS_UDEV
+	depends on BR2_TOOLCHAIN_HAS_THREADS # libusb
+	depends on BR2_USE_WCHAR # libplist
+	depends on BR2_INSTALL_LIBSTDCPP # libplist
+	depends on BR2_USE_MMU # fork()
+	select BR2_PACKAGE_LIBIMOBILEDEVICE
+	select BR2_PACKAGE_LIBIMOBILEDEVICE_GLUE
+	select BR2_PACKAGE_LIBPLIST
+	select BR2_PACKAGE_LIBUSB
+	help
+	  The USB multiplexing daemon: carries TCP connections to iOS
+	  devices over USB, for libimobiledevice and its tools. udev
+	  starts it when an Apple device is plugged in, and it exits
+	  when the last one is removed.
+
+	  https://libimobiledevice.org
+
+comment "usbmuxd needs udev and a toolchain w/ threads, wchar, C++"
+	depends on BR2_USE_MMU
+	depends on !BR2_PACKAGE_HAS_UDEV || !BR2_TOOLCHAIN_HAS_THREADS || \
+		!BR2_USE_WCHAR || !BR2_INSTALL_LIBSTDCPP
