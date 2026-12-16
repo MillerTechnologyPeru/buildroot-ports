@@ -8,7 +8,7 @@
 #
 ################################################################################
 
-LIBRETRO_LUTRO_VERSION = 09a134eccad87127ec757503f736d6e4f9d06d4c
+LIBRETRO_LUTRO_VERSION = 7784e02033bf9d786ba55ea1fd33cb0c06fc66b4
 LIBRETRO_LUTRO_SITE = $(call github,libretro,libretro-lutro,$(LIBRETRO_LUTRO_VERSION))
 LIBRETRO_LUTRO_LICENSE = MIT
 LIBRETRO_LUTRO_LICENSE_FILES = LICENSE
