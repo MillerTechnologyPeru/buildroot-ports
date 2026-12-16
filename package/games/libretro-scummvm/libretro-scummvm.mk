@@ -11,7 +11,7 @@
 #
 ################################################################################
 
-LIBRETRO_SCUMMVM_VERSION = 660e13b0764fe2be39b6d723345ecabfbb318cc5
+LIBRETRO_SCUMMVM_VERSION = 9ca99835452ed8a1c2ef22d6e30a4795e5417877
 LIBRETRO_SCUMMVM_SITE = $(call github,libretro,scummvm,$(LIBRETRO_SCUMMVM_VERSION))
 LIBRETRO_SCUMMVM_LICENSE = GPL-3.0
 LIBRETRO_SCUMMVM_LICENSE_FILES = COPYING
