@@ -6,9 +6,9 @@ config BR2_PACKAGE_CORE_APPS
 	select BR2_PACKAGE_SWIFT_FONTCONFIG
 	help
 	  The core apps for Swift Linux, written in SwiftUI and drawn
-	  with Cacao: the file manager, the software store, Settings
-	  and Font Book, as programs, and Calculator, as an AppRuntime
-	  guest.
+	  with Cacao: the file manager, the software store, Settings,
+	  Font Book and the web browser, as programs, and Calculator,
+	  as an AppRuntime guest.
 
 	  Each installs as an AppRuntime app bundle (format version 1)
 	  in /usr/lib/linux-app/<id>.app, on the root filesystem, with
@@ -59,6 +59,16 @@ config BR2_PACKAGE_CORE_APPS_FONT_BOOK
 	help
 	  Shows the installed fonts and font files, and installs and
 	  removes the user's own, through fontconfig.
+
+config BR2_PACKAGE_CORE_APPS_BROWSER
+	bool "Browser"
+	default y
+	depends on BR2_PACKAGE_WPEWEBKIT
+	depends on BR2_PACKAGE_WAYLAND # swift-webkit
+	select BR2_PACKAGE_SWIFT_WEBKIT
+	help
+	  The web browser: tabs, bookmarks, history and search, with
+	  pages drawn by WPE WebKit, which it opens when it runs.
 
 endif
 
