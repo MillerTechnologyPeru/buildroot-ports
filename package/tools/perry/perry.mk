@@ -4,10 +4,9 @@
 #
 ################################################################################
 
-# Upstream has no releases; this commit is master's, which builds against
-# the system image's Swift libraries (PERRY_SYSTEM_PACKAGES), and whose
-# Mac Catalyst SwiftUI declares AppKit's view classes under its own names.
-PERRY_VERSION = b285a2ee4cf95bc24083a04143b2244eff0a4ec3
+# Perry builds against the system image's Swift libraries (PERRY_SYSTEM_PACKAGES).
+# perry-swift-runtime supplies the Darwin libraries for this same commit.
+PERRY_VERSION = e347c95b5028a5bc2285b803a60d411827f0b107
 PERRY_SITE = $(call github,MillerTechnologyPeru,Perry,$(PERRY_VERSION))
 PERRY_LICENSE = MIT
 PERRY_LICENSE_FILES = LICENSE
@@ -34,8 +33,8 @@ endif
 # The providers, built by SwiftPM, for what each architecture's programs
 # call. No Swift: Darwin's Swift runtime and the frameworks in Perry's
 # Darwin directory (SwiftUI, Combine and the other Swift overlays) are
-# compiled on a Mac (x86_64's are perry-swift-runtime's, built from this
-# commit); so is armv7's libc++, a Mach-O library linked by
+# compiled on a Mac (perry-swift-runtime supplies them for arm64 and x86_64
+# from this commit); so is armv7's libc++, a Mach-O library linked by
 # Apple's ld64.
 ifeq ($(BR2_powerpc),y)
 # 32-bit PowerPC: PowerPC Mac programs, Mac OS X 10.3 to 10.5, so the
