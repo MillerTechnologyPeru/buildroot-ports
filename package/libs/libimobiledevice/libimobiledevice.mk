@@ -11,7 +11,7 @@
 #
 ################################################################################
 
-LIBIMOBILEDEVICE_VERSION = 9d5151f2200f7cc52a2c243df30106b71dfca429
+LIBIMOBILEDEVICE_VERSION = 844a88b8acaf531c6b80f8163b7a2f7ebb76b200
 LIBIMOBILEDEVICE_SITE = $(call github,libimobiledevice,libimobiledevice,$(LIBIMOBILEDEVICE_VERSION))
 LIBIMOBILEDEVICE_LICENSE = LGPL-2.1+ (library), GPL-2.0+ (tools)
 LIBIMOBILEDEVICE_LICENSE_FILES = COPYING.LESSER COPYING
