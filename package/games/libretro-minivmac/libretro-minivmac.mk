@@ -10,7 +10,7 @@
 #
 ################################################################################
 
-LIBRETRO_MINIVMAC_VERSION = 7de54a87e2527eb15b9ec2ac589e041c3d051d49
+LIBRETRO_MINIVMAC_VERSION = babdf7b53d361a7225858b68a8a64efe8b06f5e5
 LIBRETRO_MINIVMAC_SITE = $(call github,libretro,libretro-minivmac,$(LIBRETRO_MINIVMAC_VERSION))
 LIBRETRO_MINIVMAC_LICENSE = GPL-2.0
 LIBRETRO_MINIVMAC_LICENSE_FILES = COPYING.txt
