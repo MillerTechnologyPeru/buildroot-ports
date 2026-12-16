@@ -19,11 +19,14 @@ config BR2_PACKAGE_WLMAKER
 	select BR2_PACKAGE_WAYLAND
 	select BR2_PACKAGE_WAYLAND_PROTOCOLS
 	select BR2_PACKAGE_XKEYBOARD_CONFIG # runtime
+	# The dock's Files and Browser icons
+	select BR2_PACKAGE_ELEMENTARY_ICON_THEME if BR2_PACKAGE_HOST_RUSTC_ARCH_SUPPORTS
 	help
 	  Wayland Maker: a Wayland compositor in the style of Window
 	  Maker, with its dock, clip, root menu and themes.
 
-	  Its default configuration starts foot as the terminal, so
-	  select the foot package as well.
+	  Its dock and root menu start Files and Browser, from
+	  core-apps, and foot as the terminal, so select those as
+	  well.
 
 	  https://phkaeser.github.io/wlmaker/
