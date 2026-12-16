@@ -8,7 +8,7 @@
 #
 ################################################################################
 
-LIBRETRO_FCEUMM_VERSION = 76f68314ce4213703174108f461c431001dcc204
+LIBRETRO_FCEUMM_VERSION = fb919fb6fa881aaa6279b765d480220579e5c606
 LIBRETRO_FCEUMM_SITE = $(call github,libretro,libretro-fceumm,$(LIBRETRO_FCEUMM_VERSION))
 LIBRETRO_FCEUMM_LICENSE = GPL-2.0+
 LIBRETRO_FCEUMM_LICENSE_FILES = Copying
