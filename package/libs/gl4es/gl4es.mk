@@ -10,7 +10,7 @@
 ################################################################################
 
 # Upstream tags releases rarely; pin a known-good commit instead.
-GL4ES_VERSION = bfcdd3a452e0d04d41afd2693a879c073b5ad8c9
+GL4ES_VERSION = 806c8089e60c2a266588f2580a4a3d90452c7b6d
 GL4ES_SITE = $(call github,ptitSeb,gl4es,$(GL4ES_VERSION))
 GL4ES_LICENSE = MIT
 GL4ES_LICENSE_FILES = LICENSE
