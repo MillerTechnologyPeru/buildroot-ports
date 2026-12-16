@@ -9,6 +9,15 @@ config BR2_PACKAGE_GNOME_BACKGROUNDS
 
 	  https://gitlab.gnome.org/GNOME/gnome-backgrounds
 
+config BR2_PACKAGE_GNOME_BACKGROUNDS_NAMES
+	string "which"
+	depends on BR2_PACKAGE_GNOME_BACKGROUNDS
+	help
+	  The wallpapers to install, by their names with spaces
+	  between, such as "amber map". Each is a pair of pictures,
+	  one for light and one for dark. Leave it empty for all 22;
+	  GNOME's own default is adwaita.
+
 config BR2_PACKAGE_GNOME_BACKGROUNDS_JPEG
 	bool "as JPEG"
 	depends on BR2_PACKAGE_GNOME_BACKGROUNDS
@@ -20,4 +29,4 @@ config BR2_PACKAGE_GNOME_BACKGROUNDS_JPEG
 	  other kind than that and PNG, such as Cacao. They are made
 	  as the image is built, at their full size.
 
-	  About 73MB of images in place of 38MB.
+	  All of them are then about 73MB in place of 38MB.

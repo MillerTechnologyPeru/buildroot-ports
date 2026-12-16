@@ -24,6 +24,22 @@ GNOME_BACKGROUNDS_LICENSE = CC-BY-SA-3.0, CC-BY-2.0, GPL-2.0+
 GNOME_BACKGROUNDS_LICENSE_FILES = COPYING
 GNOME_BACKGROUNDS_DEPENDENCIES = host-pkgconf
 
+# Those that aren't named are taken out again. A name that isn't one of them
+# stops the build.
+GNOME_BACKGROUNDS_NAMES = $(call qstrip,$(BR2_PACKAGE_GNOME_BACKGROUNDS_NAMES))
+ifneq ($(GNOME_BACKGROUNDS_NAMES),)
+define GNOME_BACKGROUNDS_KEEP_NAMED
+	$(foreach name,$(GNOME_BACKGROUNDS_NAMES),
+		test -e $(TARGET_DIR)/usr/share/gnome-background-properties/$(name).xml
+	)
+	find $(TARGET_DIR)/usr/share/backgrounds/gnome -type f \
+		$(foreach name,$(GNOME_BACKGROUNDS_NAMES),! -name '$(name)-[dl].*') -delete
+	find $(TARGET_DIR)/usr/share/gnome-background-properties -type f \
+		$(foreach name,$(GNOME_BACKGROUNDS_NAMES),! -name '$(name).xml') -delete
+endef
+GNOME_BACKGROUNDS_POST_INSTALL_TARGET_HOOKS += GNOME_BACKGROUNDS_KEEP_NAMED
+endif
+
 # Most of the pictures are JPEG XL and SVG, which GNOME reads and others don't.
 ifeq ($(BR2_PACKAGE_GNOME_BACKGROUNDS_JPEG),y)
 GNOME_BACKGROUNDS_DEPENDENCIES += host-jxl-tools host-librsvg
