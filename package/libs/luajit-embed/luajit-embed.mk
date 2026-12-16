@@ -17,7 +17,7 @@
 #
 ################################################################################
 
-LUAJIT_EMBED_VERSION = 871db2c84ecefd70a850e03a6c340214a81739f0
+LUAJIT_EMBED_VERSION = b82d612fe6d4d9901e63cb9fb9d7ddd201b03180
 LUAJIT_EMBED_SITE = $(call github,LuaJIT,LuaJIT,$(LUAJIT_EMBED_VERSION))
 LUAJIT_EMBED_LICENSE = MIT
 LUAJIT_EMBED_LICENSE_FILES = COPYRIGHT
