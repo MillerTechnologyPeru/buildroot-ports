@@ -70,6 +70,15 @@ config BR2_PACKAGE_CORE_APPS_BROWSER
 	  The web browser: tabs, bookmarks, history and search, with
 	  pages drawn by WPE WebKit, which it opens when it runs.
 
+config BR2_PACKAGE_CORE_APPS_SCREENSHOT
+	bool "Screenshot"
+	default y
+	help
+	  Screenshot: a window to take a picture of the screen, a
+	  window or an area, after a delay, and to find the ones
+	  taken. The screenshot command takes one from a shell.
+	  CacaoScreenshot, from cacao-shell, takes them when it runs.
+
 endif
 
 comment "core-apps needs the Swift runtime (the buildroot-swift external)"
