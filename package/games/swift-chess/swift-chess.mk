@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Upstream has no releases; this is main.
-SWIFT_CHESS_VERSION = d6caf85e90ab8540a09b88dadb14df013e7e4d8b
+# Upstream has no releases; this is its linux branch.
+SWIFT_CHESS_VERSION = f130bb0a88e687944e515940179cab13e64c27cc
 SWIFT_CHESS_SITE = $(call github,colemancda,swift-chess,$(SWIFT_CHESS_VERSION))
 # sjeng's settings and opening book are sjeng's, under the GPL.
 SWIFT_CHESS_LICENSE = MIT, GPL-2.0+ (sjeng's settings and opening book)
