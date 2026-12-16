@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream has no releases; this is master.
-CORE_APPS_VERSION = 97d1c964423206c6ebde41a0304fb61db6b26be4
+CORE_APPS_VERSION = ddd2ce952928076918480d2852eed2848bd06f50
 CORE_APPS_SITE = $(call github,MillerTechnologyPeru,swift-linux-core-apps,$(CORE_APPS_VERSION))
 CORE_APPS_LICENSE = MIT
 CORE_APPS_LICENSE_FILES = LICENSE
@@ -22,6 +22,7 @@ CORE_APPS_CONF_OPTS = \
 	-DCOREAPPS_BUILD_SOFTWARE=$(if $(BR2_PACKAGE_CORE_APPS_SOFTWARE),ON,OFF) \
 	-DCOREAPPS_BUILD_SETTINGS=$(if $(BR2_PACKAGE_CORE_APPS_SETTINGS),ON,OFF) \
 	-DCOREAPPS_BUILD_FONT_BOOK=$(if $(BR2_PACKAGE_CORE_APPS_FONT_BOOK),ON,OFF) \
+	-DCOREAPPS_BUILD_SYSTEM_MONITOR=$(if $(BR2_PACKAGE_CORE_APPS_SYSTEM_MONITOR),ON,OFF) \
 	-DCOREAPPS_BUILD_BROWSER=$(if $(BR2_PACKAGE_CORE_APPS_BROWSER),ON,OFF) \
 	-DCOREAPPS_BUILD_SCREENSHOT=$(if $(BR2_PACKAGE_CORE_APPS_SCREENSHOT),ON,OFF)
 
@@ -100,6 +101,9 @@ define CORE_APPS_INSTALL_TARGET_CMDS
 	$(if $(BR2_PACKAGE_CORE_APPS_BROWSER),\
 		ln -sf ../lib/linux-app/org.pureswift.browser.app/run.sh \
 			$(TARGET_DIR)/usr/bin/browser)
+	$(if $(BR2_PACKAGE_CORE_APPS_SYSTEM_MONITOR),\
+		ln -sf ../lib/linux-app/org.pureswift.systemmonitor.app/run.sh \
+			$(TARGET_DIR)/usr/bin/system-monitor)
 	$(if $(BR2_PACKAGE_CORE_APPS_SCREENSHOT),\
 		ln -sf ../lib/linux-app/org.pureswift.screenshot.app/run.sh \
 			$(TARGET_DIR)/usr/bin/screenshot)
