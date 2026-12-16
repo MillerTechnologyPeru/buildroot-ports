@@ -20,7 +20,7 @@
 #
 ################################################################################
 
-FLIWHEEL_VERSION = 316ddd2f4e66280f07a8bf67499a64c04de5f5d7
+FLIWHEEL_VERSION = 1d78c85596fd785916a4d9efb40ec0e11a9d0d77
 FLIWHEEL_SITE = $(call github,xXJSONDeruloXx,fliwheel,$(FLIWHEEL_VERSION))
 FLIWHEEL_LICENSE = GPL-3.0+
 FLIWHEEL_LICENSE_FILES = LICENSE
