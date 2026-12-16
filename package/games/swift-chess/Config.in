@@ -1,17 +1,18 @@
 config BR2_PACKAGE_SWIFT_CHESS
 	bool "swift-chess"
 	depends on BR2_PACKAGE_SWIFT
-	select BR2_PACKAGE_SJENG # runtime
 	select BR2_PACKAGE_SWIFT_FOUNDATION
 	select BR2_PACKAGE_SWIFT_SUBPROCESS
 	select BR2_PACKAGE_SWIFT_SYSTEM
 	help
-	  Chess in Swift: the rules, notation and game files
-	  (ChessCore), the engine protocol and sjeng run as a separate
-	  process (ChessEngine), an engine in Swift (ChessSearch) and
-	  the game's flow (ChessGame), as libraries, and engine-match,
-	  which plays the engines against each other. The 3D board
-	  waits for swift-scene.
+	  Chess in Swift, as one app bundle, com.colemancda.chess: the
+	  rules, notation and game files (ChessCore), the engine
+	  protocol and sjeng run as a separate process (ChessEngine),
+	  an engine in Swift (ChessSearch) and the game's flow
+	  (ChessGame), as the bundle's libraries; sjeng itself, built
+	  from its submodule; and engine-match, which plays the
+	  engines against each other. The 3D board waits for
+	  swift-scene.
 
 	  https://github.com/colemancda/swift-chess
 
