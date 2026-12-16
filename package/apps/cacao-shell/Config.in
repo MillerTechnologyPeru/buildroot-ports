@@ -20,14 +20,16 @@ config BR2_PACKAGE_CACAO_SHELL
 	select BR2_PACKAGE_PULSEAUDIO
 	select BR2_PACKAGE_SEATD
 	select BR2_PACKAGE_WLROOTS
+	# CacaoScreenshot's options.
+	select BR2_PACKAGE_SWIFT_ARGUMENT_PARSER
 	# The settings' default icon theme, rendered to PNG as the image is
 	# built. Its renderer, host-librsvg, needs a Rust compiler for the
 	# build machine.
 	select BR2_PACKAGE_ELEMENTARY_ICON_THEME if BR2_PACKAGE_HOST_RUSTC_ARCH_SUPPORTS
 	help
 	  The Cacao desktop: a compositor on wlroots, a menu bar, a dock,
-	  a settings service and portal backend, a lock screen and a
-	  login screen, written in Swift and drawn with Cacao's SwiftUI.
+	  a settings service and portal backend, screenshots, a lock
+	  screen and a login screen, written in Swift and drawn with Cacao's SwiftUI.
 
 	  Installs the session (cacao-session, and a sway fallback
 	  session), the executables, and the portal and D-Bus
