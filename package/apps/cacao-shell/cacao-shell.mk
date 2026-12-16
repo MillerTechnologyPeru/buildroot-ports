@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream has no releases; this is master.
-CACAO_SHELL_VERSION = 6c6f25c503de8e14d18c6edb0bbf4be2588c74e1
+CACAO_SHELL_VERSION = de0dd3950dbdc0ad7053bd125b33e52761de43d0
 CACAO_SHELL_SITE = $(call github,MillerTechnologyPeru,swift-linux-shell,$(CACAO_SHELL_VERSION))
 CACAO_SHELL_LICENSE = MIT
 CACAO_SHELL_LICENSE_FILES = LICENSE
