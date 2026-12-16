@@ -4,7 +4,7 @@
 #
 ################################################################################
 # Version: Commits on Nov 4, 2026
-IOQUAKE3_VERSION = 52088b9eae247d8e321c8dc1fb49a879652854f9
+IOQUAKE3_VERSION = 2d3151f65e23f5959020ba030d68db546b6729f5
 IOQUAKE3_SITE = $(call github,ioquake,ioq3,$(IOQUAKE3_VERSION))
 IOQUAKE3_LICENSE = GPL-2.0
 IOQUAKE3_LICENSE_FILE = COPYING.txt
