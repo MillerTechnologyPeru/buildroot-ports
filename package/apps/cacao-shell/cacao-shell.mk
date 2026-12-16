@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream has no releases; this is master.
-CACAO_SHELL_VERSION = b065006c50195a57520f3b9b35f8f90ef2f0efcf
+CACAO_SHELL_VERSION = 00b89ea6eae6cf20aa482fd21b407c11d7f8c2cd
 CACAO_SHELL_SITE = $(call github,MillerTechnologyPeru,swift-linux-shell,$(CACAO_SHELL_VERSION))
 CACAO_SHELL_LICENSE = MIT
 CACAO_SHELL_LICENSE_FILES = LICENSE
@@ -51,8 +51,8 @@ CACAO_SHELL_CONF_OPTS += -DCACAO_SHELL_SCENEFX=OFF
 endif
 
 # Beyond the libraries and executables: the session scripts and entries, the
-# portal and D-Bus registrations, the programs allowed to capture the
-# screen, the lock screen's PAM service, and the sway fallback session's
+# portal and D-Bus registrations, Screenshot's app entry, the programs
+# allowed to capture the screen, the lock screen's PAM service, and the sway fallback session's
 # configuration. What the build installed in staging is
 # what the project's install rules put where they belong.
 define CACAO_SHELL_INSTALL_TARGET_CMDS
@@ -83,6 +83,9 @@ define CACAO_SHELL_INSTALL_TARGET_CMDS
 	$(INSTALL) -D -m 0644 \
 		$(STAGING_DIR)/usr/share/cacao/screen-capture.allow \
 		$(TARGET_DIR)/usr/share/cacao/screen-capture.allow
+	$(INSTALL) -D -m 0644 \
+		$(STAGING_DIR)/usr/share/applications/org.pureswift.Cacao.Screenshot.desktop \
+		$(TARGET_DIR)/usr/share/applications/org.pureswift.Cacao.Screenshot.desktop
 	$(INSTALL) -D -m 0644 \
 		$(STAGING_DIR)/usr/share/cacao/sway/config \
 		$(TARGET_DIR)/usr/share/cacao/sway/config
