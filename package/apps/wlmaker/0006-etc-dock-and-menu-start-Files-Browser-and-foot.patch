@@ -1,0 +1,49 @@
+From: Alsey Coleman Miller <alseycmiller@gmail.com>
+Subject: [PATCH] etc: dock and menu start Files, Browser and foot
+
+The default dock and root menu start the system's own apps: Files, the
+file manager, Browser, the web browser, and foot, the terminal, in place
+of Chromium, Firefox and Chrome, which the system doesn't ship. Their
+icons, files-56x56.png and browser-56x56.png, are the system's.
+
+Signed-off-by: Alsey Coleman Miller <alseycmiller@gmail.com>
+---
+--- a/etc/State.plist
++++ b/etc/State.plist
+@@ -7,16 +7,16 @@
+     Anchor = TOP;
+     Launchers = (
+       {
+-        CommandLine = "/usr/bin/foot";
+-        Icon = "terminal-56x56.png";
++        CommandLine = "/usr/bin/files";
++        Icon = "files-56x56.png";
+       },
+       {
+-        CommandLine = "/usr/bin/chromium --enable-features=UseOzonePlatform --ozone-platform=wayland";
+-        Icon = "chromium-56x56.png";
++        CommandLine = "/usr/bin/browser";
++        Icon = "browser-56x56.png";
+       },
+       {
+-        CommandLine = "MOZ_ENABLE_WAYLAND=1 /usr/bin/firefox";
+-        Icon = "firefox-56x56.png";
++        CommandLine = "/usr/bin/foot";
++        Icon = "terminal-56x56.png";
+       }
+     );
+   };
+--- a/etc/RootMenu.plist
++++ b/etc/RootMenu.plist
+@@ -5,8 +5,9 @@
+ // Definition of root menu. Follows Window Maker plist order.
+ ("Root Menu",
+  ("Applications",
+-  ("Terminal", Execute, "/usr/bin/foot"),
+-  ("Chrome", ShellExecute, "/usr/bin/google-chrome --enable-features=UseOzonePlatform --ozone-platform=wayland --user-data-dir=/tmp/chrome-wayland")),
++  ("Files", Execute, "/usr/bin/files"),
++  ("Browser", Execute, "/usr/bin/browser"),
++  ("Terminal", Execute, "/usr/bin/foot")),
+  ("Outputs...",
+   ("Magnify", OutputMagnify),
+   ("Reduce", OutputReduce),
