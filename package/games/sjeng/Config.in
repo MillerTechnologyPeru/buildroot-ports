@@ -1,0 +1,11 @@
+config BR2_PACKAGE_SJENG
+	bool "sjeng"
+	depends on BR2_PACKAGE_SWIFT
+	help
+	  Sjeng, a chess engine that speaks the xboard protocol, as the
+	  sjeng program. Chess programs run it as their opponent.
+
+	  https://github.com/Swift-System-Packages/sjeng
+
+comment "sjeng needs the Swift runtime (the buildroot-swift external)"
+	depends on !BR2_PACKAGE_SWIFT
