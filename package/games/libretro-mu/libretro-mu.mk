@@ -9,7 +9,7 @@
 #
 ################################################################################
 
-LIBRETRO_MU_VERSION = de05588fcb1adca6738dc4cf6a2e6e6c447bf2f2
+LIBRETRO_MU_VERSION = afaeb157b8ba38a4a9bdf426ba663f7efb2cc6f8
 LIBRETRO_MU_SITE = $(call github,libretro,Mu,$(LIBRETRO_MU_VERSION))
 LIBRETRO_MU_LICENSE = CC-BY-NC-3.0
 LIBRETRO_MU_LICENSE_FILES = LICENSE
