@@ -24,4 +24,16 @@ GNOME_BACKGROUNDS_LICENSE = CC-BY-SA-3.0, CC-BY-2.0, GPL-2.0+
 GNOME_BACKGROUNDS_LICENSE_FILES = COPYING
 GNOME_BACKGROUNDS_DEPENDENCIES = host-pkgconf
 
+# Most of the pictures are JPEG XL and SVG, which GNOME reads and others don't.
+ifeq ($(BR2_PACKAGE_GNOME_BACKGROUNDS_JPEG),y)
+GNOME_BACKGROUNDS_DEPENDENCIES += host-jxl-tools host-librsvg
+
+define GNOME_BACKGROUNDS_RENDER
+	$(GNOME_BACKGROUNDS_PKGDIR)/render-backgrounds.sh $(HOST_DIR)/bin \
+		$(TARGET_DIR)/usr/share/backgrounds/gnome \
+		$(TARGET_DIR)/usr/share/gnome-background-properties
+endef
+GNOME_BACKGROUNDS_POST_INSTALL_TARGET_HOOKS += GNOME_BACKGROUNDS_RENDER
+endif
+
 $(eval $(meson-package))
