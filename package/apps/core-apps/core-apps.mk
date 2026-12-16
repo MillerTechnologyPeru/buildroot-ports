@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream has no releases; this is master.
-CORE_APPS_VERSION = 3136dc672789bf747b9a5033db43abcd1516dedd
+CORE_APPS_VERSION = beff09fb0f8eb10235a74c9db0b11a7af660db71
 CORE_APPS_SITE = $(call github,MillerTechnologyPeru,swift-linux-core-apps,$(CORE_APPS_VERSION))
 CORE_APPS_LICENSE = MIT
 CORE_APPS_LICENSE_FILES = LICENSE
@@ -21,7 +21,14 @@ CORE_APPS_CONF_OPTS = \
 	-DCOREAPPS_BUILD_FILES=$(if $(BR2_PACKAGE_CORE_APPS_FILES),ON,OFF) \
 	-DCOREAPPS_BUILD_SOFTWARE=$(if $(BR2_PACKAGE_CORE_APPS_SOFTWARE),ON,OFF) \
 	-DCOREAPPS_BUILD_SETTINGS=$(if $(BR2_PACKAGE_CORE_APPS_SETTINGS),ON,OFF) \
-	-DCOREAPPS_BUILD_FONT_BOOK=$(if $(BR2_PACKAGE_CORE_APPS_FONT_BOOK),ON,OFF)
+	-DCOREAPPS_BUILD_FONT_BOOK=$(if $(BR2_PACKAGE_CORE_APPS_FONT_BOOK),ON,OFF) \
+	-DCOREAPPS_BUILD_BROWSER=$(if $(BR2_PACKAGE_CORE_APPS_BROWSER),ON,OFF)
+
+# Browser's pages are WPE WebKit's, through CacaoWebKit, which opens WPE
+# WebKit when the program runs.
+ifeq ($(BR2_PACKAGE_CORE_APPS_BROWSER),y)
+CORE_APPS_DEPENDENCIES += swift-webkit wpewebkit
+endif
 
 # Calculator is an AppRuntime guest, which LinuxAppRuntime's runner runs:
 # Embedded Swift in a sandboxed bundle. AppRuntime's guest.py builds its
@@ -89,6 +96,9 @@ define CORE_APPS_INSTALL_TARGET_CMDS
 	$(if $(BR2_PACKAGE_CORE_APPS_FONT_BOOK),\
 		ln -sf ../lib/linux-app/org.pureswift.fontbook.app/run.sh \
 			$(TARGET_DIR)/usr/bin/font-book)
+	$(if $(BR2_PACKAGE_CORE_APPS_BROWSER),\
+		ln -sf ../lib/linux-app/org.pureswift.browser.app/run.sh \
+			$(TARGET_DIR)/usr/bin/browser)
 endef
 
 $(eval $(swift-cmake-package))
