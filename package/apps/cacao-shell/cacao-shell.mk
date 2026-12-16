@@ -5,13 +5,13 @@
 ################################################################################
 
 # Upstream has no releases; this is master.
-CACAO_SHELL_VERSION = 6c569cf300e99d9c633a2b9d3ae2ff414617d59d
+CACAO_SHELL_VERSION = b065006c50195a57520f3b9b35f8f90ef2f0efcf
 CACAO_SHELL_SITE = $(call github,MillerTechnologyPeru,swift-linux-shell,$(CACAO_SHELL_VERSION))
 CACAO_SHELL_LICENSE = MIT
 CACAO_SHELL_LICENSE_FILES = LICENSE
 CACAO_SHELL_DEPENDENCIES = \
-	cacao silica swift-dbus swift-sdl swift-foundation \
-	dbus libinput libxkbcommon linux-pam pulseaudio seatd wayland wlroots
+	cacao silica swift-argument-parser swift-dbus swift-sdl swift-foundation \
+	dbus libinput libxkbcommon linux-pam pixman pulseaudio seatd wayland wlroots
 
 ifeq ($(BR2_PACKAGE_CACAO_SHELL_GREETD),y)
 CACAO_SHELL_DEPENDENCIES += greetd
@@ -24,10 +24,10 @@ CACAO_SHELL_SWIFT_FLAGS = \
 	-Xcc -I$(STAGING_DIR)/usr/include/cairo \
 	-Xcc -I$(STAGING_DIR)/usr/include/freetype2
 
-# The menu bar and dock, the lock screen and the login screen, and the
-# compositor. The cursor theme is made by running a tool built for the system
-# the shell is meant for, which a cross build cannot do; CMake leaves it out
-# when it detects the cross build.
+# The menu bar and dock, screenshots, the lock screen and the login screen,
+# and the compositor. The cursor theme is made by running a tool built for
+# the system the shell is meant for, which a cross build cannot do; CMake
+# leaves it out when it detects the cross build.
 CACAO_SHELL_CONF_OPTS = \
 	-DCACAO_SHELL_BUILD_APPS=ON \
 	-DCACAO_SHELL_BUILD_COMPOSITOR=ON
@@ -38,7 +38,7 @@ CACAO_SHELL_LIBRARIES = CacaoShellKit
 
 CACAO_SHELL_EXECUTABLES = \
 	CacaoWindowServer CacaoMenuBar CacaoDock CacaoSettings \
-	CacaoLockScreen CacaoLogin
+	CacaoLockScreen CacaoLogin CacaoScreenshot
 
 # A second compositor, with rounded corners and blur. CacaoWindowServer hands
 # over to it, and it hands back on a machine with no GPU.
@@ -51,8 +51,9 @@ CACAO_SHELL_CONF_OPTS += -DCACAO_SHELL_SCENEFX=OFF
 endif
 
 # Beyond the libraries and executables: the session scripts and entries, the
-# portal and D-Bus registrations, the lock screen's PAM service, and the sway
-# fallback session's configuration. What the build installed in staging is
+# portal and D-Bus registrations, the programs allowed to capture the
+# screen, the lock screen's PAM service, and the sway fallback session's
+# configuration. What the build installed in staging is
 # what the project's install rules put where they belong.
 define CACAO_SHELL_INSTALL_TARGET_CMDS
 	$(foreach library,$(CACAO_SHELL_LIBRARIES),\
@@ -79,6 +80,9 @@ define CACAO_SHELL_INSTALL_TARGET_CMDS
 	$(INSTALL) -D -m 0644 \
 		$(STAGING_DIR)/usr/share/xdg-desktop-portal/cacao-portals.conf \
 		$(TARGET_DIR)/usr/share/xdg-desktop-portal/cacao-portals.conf
+	$(INSTALL) -D -m 0644 \
+		$(STAGING_DIR)/usr/share/cacao/screen-capture.allow \
+		$(TARGET_DIR)/usr/share/cacao/screen-capture.allow
 	$(INSTALL) -D -m 0644 \
 		$(STAGING_DIR)/usr/share/cacao/sway/config \
 		$(TARGET_DIR)/usr/share/cacao/sway/config
