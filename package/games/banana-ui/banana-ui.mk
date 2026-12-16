@@ -9,7 +9,7 @@
 # rest of BananaOS (its daemon, emulators, Wi-Fi and update scripts) is the
 # image's own here, and the settings pages that call those scripts do
 # nothing.
-BANANA_UI_VERSION = 54123092f4cb8195d01b82ad12c880d35de059d0
+BANANA_UI_VERSION = 5aa0e8de76a5afe277c18066c4ad91fe4052bee5
 BANANA_UI_SITE = $(call github,JorreFog,BananaLinux,$(BANANA_UI_VERSION))
 BANANA_UI_LICENSE = MIT
 BANANA_UI_LICENSE_FILES = LICENSE
