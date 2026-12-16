@@ -9,7 +9,7 @@
 #
 ################################################################################
 
-LIBRETRO_MGBA_VERSION = 97c4de34889fc990119f7d9a95167f623f17e27d
+LIBRETRO_MGBA_VERSION = 568c431e0dbd32c1a1ef24230a423d6414178195
 LIBRETRO_MGBA_SITE = $(call github,mgba-emu,mgba,$(LIBRETRO_MGBA_VERSION))
 LIBRETRO_MGBA_LICENSE = MPL-2.0
 LIBRETRO_MGBA_LICENSE_FILES = LICENSE
