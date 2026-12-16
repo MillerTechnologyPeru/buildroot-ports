@@ -8,7 +8,7 @@
 #
 ################################################################################
 
-LIBRETRO_SNES9X_VERSION = 5a40cd5514e63e691e39141d64267798357a1424
+LIBRETRO_SNES9X_VERSION = af870e0e46e02c64818d02db221040cc06d4aafc
 LIBRETRO_SNES9X_SITE = $(call github,libretro,snes9x,$(LIBRETRO_SNES9X_VERSION))
 LIBRETRO_SNES9X_LICENSE = Snes9x (non-commercial)
 LIBRETRO_SNES9X_LICENSE_FILES = LICENSE
