@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-BANANA_PLAYER_VERSION = 902a561cb6df9a265e1b9bb3487bd7f2230451a3
+BANANA_PLAYER_VERSION = 8b1f15d034169ce1164539123879bca27d5c3c8a
 BANANA_PLAYER_SITE = $(call github,tonywei92,banana-player,$(BANANA_PLAYER_VERSION))
 BANANA_PLAYER_LICENSE = MIT, OFL-1.1 (fonts)
 BANANA_PLAYER_LICENSE_FILES = LICENSE
