@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream's releases predate its CMake build; this is master.
-SILICA_VERSION = eeca18404b86151252bbb0cfa390831e3d60510e
+SILICA_VERSION = dacc9d55f15087e8aea549b0d385fddfdf0e70fc
 SILICA_SITE = $(call github,PureSwift,Silica,$(SILICA_VERSION))
 SILICA_LICENSE = MIT
 SILICA_LICENSE_FILES = LICENSE
