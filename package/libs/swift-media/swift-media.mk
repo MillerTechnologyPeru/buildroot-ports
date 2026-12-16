@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream has no releases; this is master.
-SWIFT_MEDIA_VERSION = 02152202c1b657e0b3b52537a931b59bb218f41e
+SWIFT_MEDIA_VERSION = 4e08adfe0fd9a9740682e6e0fb555141ae441f6a
 SWIFT_MEDIA_SITE = $(call github,PureSwift,Media,$(SWIFT_MEDIA_VERSION))
 SWIFT_MEDIA_LICENSE = MIT
 SWIFT_MEDIA_LICENSE_FILES = LICENSE
