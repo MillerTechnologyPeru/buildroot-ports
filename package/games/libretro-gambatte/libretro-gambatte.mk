@@ -8,7 +8,7 @@
 #
 ################################################################################
 
-LIBRETRO_GAMBATTE_VERSION = 4041d5a6c474d2d01b4cb1e81324b06b51d0147b
+LIBRETRO_GAMBATTE_VERSION = c29be25df4e65241cb91830f138e2ef93a4cbdbd
 LIBRETRO_GAMBATTE_SITE = $(call github,libretro,gambatte-libretro,$(LIBRETRO_GAMBATTE_VERSION))
 LIBRETRO_GAMBATTE_LICENSE = GPL-2.0
 LIBRETRO_GAMBATTE_LICENSE_FILES = COPYING
