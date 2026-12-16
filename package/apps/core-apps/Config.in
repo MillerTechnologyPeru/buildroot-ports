@@ -70,6 +70,13 @@ config BR2_PACKAGE_CORE_APPS_BROWSER
 	  The web browser: tabs, bookmarks, history and search, with
 	  pages drawn by WPE WebKit, which it opens when it runs.
 
+config BR2_PACKAGE_CORE_APPS_SYSTEM_MONITOR
+	bool "System Monitor"
+	default y
+	help
+	  System Monitor: how busy the processors, memory, disks and
+	  network are, and the programs running, which it can end.
+
 config BR2_PACKAGE_CORE_APPS_SCREENSHOT
 	bool "Screenshot"
 	default y
