@@ -8,3 +8,16 @@ config BR2_PACKAGE_GNOME_BACKGROUNDS
 	  About 38MB of images.
 
 	  https://gitlab.gnome.org/GNOME/gnome-backgrounds
+
+config BR2_PACKAGE_GNOME_BACKGROUNDS_JPEG
+	bool "as JPEG"
+	depends on BR2_PACKAGE_GNOME_BACKGROUNDS
+	depends on BR2_PACKAGE_HOST_RUSTC_ARCH_SUPPORTS # host-librsvg
+	select BR2_HOST_CMAKE_AT_LEAST_3_19 # host-jxl-tools
+	help
+	  Has the wallpapers that come as JPEG XL and SVG, which are
+	  all but three of them, be JPEG, for desktops that read no
+	  other kind than that and PNG, such as Cacao. They are made
+	  as the image is built, at their full size.
+
+	  About 73MB of images in place of 38MB.

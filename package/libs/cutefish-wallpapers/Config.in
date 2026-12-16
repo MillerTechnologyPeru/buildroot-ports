@@ -1,0 +1,10 @@
+config BR2_PACKAGE_CUTEFISH_WALLPAPERS
+	bool "cutefish-wallpapers"
+	help
+	  CutefishOS's wallpapers: twelve photos from Unsplash, as
+	  JPEGs in /usr/share/backgrounds/cutefishos, where the Cacao
+	  desktop's settings find them.
+
+	  About 8MB of images.
+
+	  https://github.com/cutefishos/wallpapers
