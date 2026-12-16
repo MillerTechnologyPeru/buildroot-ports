@@ -24,7 +24,7 @@
 #
 ################################################################################
 
-RETROARCH_JOYPADS_VERSION = 38cf938bba0adbde375972053068f10d955a9d14
+RETROARCH_JOYPADS_VERSION = e1efd36239320dd41c4d6834df2479411bea1f66
 RETROARCH_JOYPADS_SITE = $(call github,libretro,retroarch-joypad-autoconfig,$(RETROARCH_JOYPADS_VERSION))
 RETROARCH_JOYPADS_LICENSE = MIT (profile collection), GPL-2.0 (handheld profiles)
 RETROARCH_JOYPADS_LICENSE_FILES = COPYING
