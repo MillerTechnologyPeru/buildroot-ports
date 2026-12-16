@@ -38,4 +38,24 @@ ifeq ($(BR2_PACKAGE_LIBBACKTRACE),y)
 WLMAKER_DEPENDENCIES += libbacktrace
 endif
 
+# The dock's Files and Browser launchers take their icons from the
+# elementary theme, as the image renders it; without the theme they have
+# the terminal's.
+ifeq ($(BR2_PACKAGE_ELEMENTARY_ICON_THEME),y)
+WLMAKER_DEPENDENCIES += elementary-icon-theme
+WLMAKER_FILES_ICON = $(TARGET_DIR)/usr/share/icons/elementary/apps/64/system-file-manager.png
+WLMAKER_BROWSER_ICON = $(TARGET_DIR)/usr/share/icons/elementary/categories/64/applications-internet.png
+else
+WLMAKER_FILES_ICON = $(@D)/share/wlmaker/icons/terminal-56x56.png
+WLMAKER_BROWSER_ICON = $(@D)/share/wlmaker/icons/terminal-56x56.png
+endif
+
+define WLMAKER_INSTALL_DOCK_ICONS
+	$(INSTALL) -D -m 0644 $(WLMAKER_FILES_ICON) \
+		$(TARGET_DIR)/usr/share/wlmaker/icons/files-56x56.png
+	$(INSTALL) -D -m 0644 $(WLMAKER_BROWSER_ICON) \
+		$(TARGET_DIR)/usr/share/wlmaker/icons/browser-56x56.png
+endef
+WLMAKER_POST_INSTALL_TARGET_HOOKS += WLMAKER_INSTALL_DOCK_ICONS
+
 $(eval $(cmake-package))
