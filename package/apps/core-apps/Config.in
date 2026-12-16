@@ -4,6 +4,7 @@ config BR2_PACKAGE_CORE_APPS
 	select BR2_PACKAGE_CACAO
 	select BR2_PACKAGE_SWIFT_DBUS
 	select BR2_PACKAGE_SWIFT_FONTCONFIG
+	select BR2_PACKAGE_SWIFT_HARDWARE
 	help
 	  The core apps for Swift Linux, written in SwiftUI and drawn
 	  with Cacao: the file manager, the software store, Settings,

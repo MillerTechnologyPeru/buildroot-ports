@@ -5,11 +5,11 @@
 ################################################################################
 
 # Upstream has no releases; this is master.
-CORE_APPS_VERSION = ddd2ce952928076918480d2852eed2848bd06f50
+CORE_APPS_VERSION = cdd2fb2b15ca290d293cf25d59b0f2d659236a66
 CORE_APPS_SITE = $(call github,MillerTechnologyPeru,swift-linux-core-apps,$(CORE_APPS_VERSION))
 CORE_APPS_LICENSE = MIT
 CORE_APPS_LICENSE_FILES = LICENSE
-CORE_APPS_DEPENDENCIES = cacao swift-dbus swift-fontconfig
+CORE_APPS_DEPENDENCIES = cacao swift-dbus swift-fontconfig swift-hardware
 
 # The programs build as the Native flavor, on Cacao; their modules link into
 # them, so nothing is installed for the compiler.
