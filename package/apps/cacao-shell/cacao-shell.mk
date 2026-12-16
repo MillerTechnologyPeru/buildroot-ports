@@ -52,8 +52,8 @@ endif
 
 # Beyond the libraries and executables: the session scripts and entries, the
 # portal and D-Bus registrations, Screenshot's app entry, the programs
-# allowed to capture the screen, the lock screen's PAM service, and the sway fallback session's
-# configuration. What the build installed in staging is
+# allowed to capture the screen, the lock screen's PAM service, and the sway
+# fallback session's configuration. What the build installed in staging is
 # what the project's install rules put where they belong.
 define CACAO_SHELL_INSTALL_TARGET_CMDS
 	$(foreach library,$(CACAO_SHELL_LIBRARIES),\
