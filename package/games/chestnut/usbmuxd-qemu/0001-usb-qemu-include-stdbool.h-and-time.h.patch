@@ -1,0 +1,24 @@
+From: Alsey Coleman Miller <alseycmiller@gmail.com>
+Subject: [PATCH] usb-qemu: include stdbool.h and time.h
+
+The QEMU backend uses bool and the time functions without including
+their headers. macOS's system headers pull them in through others;
+glibc's do not.
+
+Taken from Chestnut v0.0.16,
+Linux/packaging/patches/usbmuxd-linux-standard-headers.patch.
+
+Signed-off-by: Alsey Coleman Miller <alseycmiller@gmail.com>
+Upstream: https://github.com/blake-lucas/Chestnut/blob/e9b8d8e2e00014c8911d6c64c9c5c1d081d5a1f0/Linux/packaging/patches/usbmuxd-linux-standard-headers.patch
+---
+--- a/src/usb-qemu.c
++++ b/src/usb-qemu.c
+@@ -28,6 +28,8 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <stdint.h>
++#include <stdbool.h>
++#include <time.h>
+ #include <string.h>
+ #include <errno.h>
+ #include <unistd.h>
