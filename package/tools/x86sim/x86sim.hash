@@ -1,0 +1,5 @@
+# Locally computed
+sha256  82c250b1868e8fd1e8fe3faee1d58fd79780f4dab964e231b3cb6916f5ad9fd4  x86sim-1f879bc836edc9d990ee8bbaa26e8640655a7ba2-cargo6.tar.gz
+sha256  8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903  LICENSE
+sha256  27e91de214a004801cd8c0a4b396b5244cda10782abc426ed63eba141c0f3b1c  NOTICE
+sha256  f13d4bd266e12504f3af553ee1f5617abf23106de0f3e9657596fd80a21c8fee  tools/dev/LICENSE
