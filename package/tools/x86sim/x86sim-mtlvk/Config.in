@@ -1,0 +1,15 @@
+config BR2_PACKAGE_X86SIM_MTLVK
+	bool
+	depends on BR2_x86_64 || BR2_aarch64
+	depends on BR2_PACKAGE_HOST_RUSTC_TARGET_ARCH_SUPPORTS
+	depends on BR2_INSTALL_LIBSTDCPP # vulkan-loader
+	depends on BR2_TOOLCHAIN_HAS_THREADS # vulkan-loader
+	depends on !BR2_STATIC_LIBS # dlopens the Vulkan loader
+	select BR2_PACKAGE_HOST_RUSTC
+	select BR2_PACKAGE_VULKAN_LOADER # run time
+	help
+	  mtlvk, the Linux side of x86Sim's and Arm64Sim's Metal
+	  stand-in, over metal2vulkan's runtime on Vulkan. Selected by
+	  x86sim and arm64sim.
+
+	  https://github.com/x86sim/x86sim/tree/main/linux/mtlvk
