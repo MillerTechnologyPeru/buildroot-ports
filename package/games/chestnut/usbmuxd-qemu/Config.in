@@ -1,0 +1,21 @@
+config BR2_PACKAGE_USBMUXD_QEMU
+	bool "usbmuxd-qemu (USB bridge)"
+	default y
+	depends on BR2_TOOLCHAIN_HAS_THREADS # libusb
+	depends on BR2_USE_WCHAR # libplist
+	depends on BR2_INSTALL_LIBSTDCPP # libplist
+	select BR2_PACKAGE_LIBIMOBILEDEVICE
+	select BR2_PACKAGE_LIBIMOBILEDEVICE_GLUE
+	select BR2_PACKAGE_LIBPLIST
+	select BR2_PACKAGE_LIBUSB
+	help
+	  Chestnut's USB bridge: usbmuxd with a backend for the
+	  engine's emulated USB port, which the app starts for each
+	  running device. Without it the app runs devices but cannot
+	  install apps, browse the Legacy Store or reach the
+	  device's files.
+
+	  It is installed in /usr/lib/lighttouch only, not as the
+	  system's usbmuxd.
+
+	  https://github.com/samhenrigold/usbmuxd/tree/idle-poll
