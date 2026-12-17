@@ -1,0 +1,48 @@
+config BR2_PACKAGE_ARM64SIM
+	bool "arm64sim"
+	depends on BR2_aarch64 # native arm64; x86_64: x86sim
+	depends on BR2_TOOLCHAIN_USES_GLIBC
+	depends on BR2_INSTALL_LIBSTDCPP
+	depends on BR2_TOOLCHAIN_HAS_THREADS
+	depends on BR2_USE_WCHAR
+	depends on !BR2_STATIC_LIBS
+	depends on BR2_HOST_GCC_AT_LEAST_7 # host-clang
+	depends on BR2_PACKAGE_HOST_RUSTC_TARGET_ARCH_SUPPORTS
+	depends on BR2_PACKAGE_XORG7 # darling
+	depends on BR2_PACKAGE_HAS_LIBGL # darling
+	depends on BR2_PACKAGE_HAS_LIBEGL # darling
+	select BR2_PACKAGE_HOST_RUSTC
+	select BR2_PACKAGE_X86SIM_DARLING
+	select BR2_PACKAGE_X86SIM_MTLVK
+	select BR2_PACKAGE_LIBCURL # run time: the program downloads with curl
+	select BR2_PACKAGE_LIBCURL_CURL
+	help
+	  Arm64Sim, x86Sim for arm64 Linux hosts: Apple's iOS, tvOS,
+	  watchOS and visionOS Simulator runtimes run natively under
+	  Darling's aarch64 build (its fork), with mtlvk and
+	  metal2vulkan for Metal on Vulkan. Developed on Apple silicon
+	  under Asahi Linux (16 KB pages).
+
+	  Only the Linux side is built here, from source, and laid out
+	  as x86sim's (/usr/bin/x86sim, also as arm64sim); no Apple
+	  software is part of the image. The device must still provide
+	  what x86sim's help lists: the simulator-side helpers from
+	  Arm64Sim's host directory (built with Apple's SDK, so not
+	  installed), ipsw and a current 7-Zip for the runtime
+	  download, a Vulkan driver, a kernel with user and mount
+	  namespaces, overlayfs and FUSE, and for development Xcode
+	  from the user's own Apple account.
+
+	  Darling's launcher, /opt/x86sim/darling/bin/darling, is
+	  installed setuid root.
+
+	  https://github.com/arm64sim/arm64sim
+
+comment "arm64sim needs an aarch64 glibc toolchain w/ C++, threads, wchar, dynamic library, Rust, X.org, OpenGL and EGL"
+	depends on BR2_aarch64
+	depends on !BR2_TOOLCHAIN_USES_GLIBC || !BR2_INSTALL_LIBSTDCPP || \
+		!BR2_TOOLCHAIN_HAS_THREADS || !BR2_USE_WCHAR || \
+		BR2_STATIC_LIBS || \
+		!BR2_PACKAGE_HOST_RUSTC_TARGET_ARCH_SUPPORTS || \
+		!BR2_PACKAGE_XORG7 || !BR2_PACKAGE_HAS_LIBGL || \
+		!BR2_PACKAGE_HAS_LIBEGL
