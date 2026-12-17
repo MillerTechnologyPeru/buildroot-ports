@@ -1,0 +1,63 @@
+From: Alsey Coleman Miller <alseycmiller@gmail.com>
+Subject: [PATCH] contrib/portable: relink from a source archive
+
+make-shared.py names the engine after the commit it is built from
+(qemu_ios_build_id) and records the tracked sources in its manifest,
+asking git for both. A source archive has no .git, so the relink stops
+at "git rev-parse HEAD".
+
+Take the commit from QEMU_IOS_REVISION when it is set, and leave the
+manifest's source hashes out then. The manifest only records the build,
+so a library the cross compiler resolves in a way the script cannot
+follow is left out of it rather than stopping the relink.
+
+Signed-off-by: Alsey Coleman Miller <alseycmiller@gmail.com>
+Upstream: not sent; the release builds work from git checkouts
+---
+--- a/contrib/portable/make-shared.py
++++ b/contrib/portable/make-shared.py
+@@ -6,7 +6,7 @@
+ Existing macOS entry/control/audio implementation is reused unchanged, with
+ only Mach-O identity replaced by an embedded source revision for ELF targets.
+ """
+-import argparse, json, pathlib, shlex, subprocess, hashlib
++import argparse, json, os, pathlib, shlex, subprocess, hashlib
+ p=argparse.ArgumentParser();p.add_argument('build',type=pathlib.Path);p.add_argument('--output',type=pathlib.Path)
+ a=p.parse_args();build=a.build.resolve();src=pathlib.Path(__file__).resolve().parents[2]
+ output=a.output.resolve() if a.output else build/'libqemu-arm.so'
+@@ -38,8 +38,12 @@
+ extras=extras.replace(control_schedule, 'ios_input_enqueue(qmp_bh, (void *)fn, NULL);')
+ extras=extras.replace('fn == qmp_system_reset || fn == qmp_quit || fn == qmp_system_powerdown', 'fn == qmp_stop || fn == qmp_system_reset || fn == qmp_quit || fn == qmp_system_powerdown')
+ start=extras.index('const char *qemu_ios_build_id(void)');end=extras.index('/* Guest output capture',start)
+-revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=src,text=True).strip()
+-source_status=subprocess.check_output(['git','status','--porcelain=v1','--untracked-files=all'],cwd=src,text=True)
++# A source archive has no .git: QEMU_IOS_REVISION names the commit it was taken from.
++if os.environ.get('QEMU_IOS_REVISION'):
++ revision=os.environ['QEMU_IOS_REVISION'];source_status=''
++else:
++ revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=src,text=True).strip()
++ source_status=subprocess.check_output(['git','status','--porcelain=v1','--untracked-files=all'],cwd=src,text=True)
+ dirty=bool(source_status)
+ identity=revision+('-dirty' if dirty else '')
+ extras=extras[:start]+f'const char *qemu_ios_build_id(void) {{ return "{identity}"; }}\n\n'+extras[end:]
+@@ -67,7 +71,11 @@
+ args+=['-shared','-Wl,--build-id=sha1','-Wl,-z,defs','-Wl,-z,max-page-size=16384','-Wl,--version-script='+str(build/'portable.exports'),'-Wl,-soname,libqemu-arm.so','-o',str(output)]
+ (build/'portable-link.json').write_text(json.dumps(args,indent=2)+'\n')
+ subprocess.run(args,cwd=build,check=True)
+-tracked=subprocess.check_output(['git','ls-files','-z'],cwd=src).decode().split('\0')
++# Nor a list of tracked files: the manifest then records no source hashes.
++if os.environ.get('QEMU_IOS_REVISION'):
++ tracked=[]
++else:
++ tracked=subprocess.check_output(['git','ls-files','-z'],cwd=src).decode().split('\0')
+ source_inputs={name:hashlib.sha256((src/name).read_bytes()).hexdigest() for name in tracked if name and (src/name).is_file()}
+ link_inputs={}
+ for arg in args:
+@@ -94,6 +102,7 @@
+   for name in names:
+    path=pathlib.Path(subprocess.check_output(compiler+['-print-file-name='+name],cwd=build,text=True).strip())
+    if path.is_file():candidate=path;break
++ if candidate is None and os.environ.get('QEMU_IOS_REVISION'):continue
+  if candidate is None:raise RuntimeError('Cannot record resolved library input '+arg)
+  candidate=candidate.resolve()
+  resolved_libraries[arg]=str(candidate)
