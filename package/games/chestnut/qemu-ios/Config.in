@@ -1,0 +1,29 @@
+config BR2_PACKAGE_QEMU_IOS
+	bool "qemu-ios (engine)"
+	depends on BR2_PACKAGE_QEMU_ARCH_SUPPORTS_TARGET # TCG host
+	depends on BR2_PACKAGE_FFMPEG_ARCH_SUPPORTS
+	depends on BR2_PACKAGE_LIBGPG_ERROR_ARCH_SUPPORTS # libgcrypt
+	depends on BR2_TOOLCHAIN_GCC_AT_LEAST_8
+	depends on BR2_TOOLCHAIN_HAS_THREADS
+	depends on BR2_USE_WCHAR # libglib2
+	depends on BR2_USE_MMU
+	depends on !BR2_STATIC_LIBS # dtc, shared library
+	select BR2_PACKAGE_DTC
+	select BR2_PACKAGE_FFMPEG
+	select BR2_PACKAGE_FFMPEG_SWSCALE
+	select BR2_PACKAGE_LIBGCRYPT
+	select BR2_PACKAGE_LIBGLIB2
+	select BR2_PACKAGE_PIXMAN
+	select BR2_PACKAGE_ZLIB
+	help
+	  Chestnut's emulator engine: the qemu-ios fork of QEMU, with
+	  the iPod touch, iPhone and iPad boards, built as
+	  libqemu-arm.so in /usr/lib/lighttouch, where the app and
+	  firmwarekit load it.
+
+	  The guest's OpenGL ES is drawn through EGL and desktop
+	  OpenGL when the image has both (libegl and libgl
+	  providers, e.g. Mesa). H.264 encoding for the media import
+	  needs FFmpeg's GPL option and x264.
+
+	  https://github.com/blake-lucas/qemu-ios
