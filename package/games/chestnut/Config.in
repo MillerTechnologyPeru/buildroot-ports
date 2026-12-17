@@ -1,0 +1,67 @@
+menuconfig BR2_PACKAGE_CHESTNUT
+	bool "chestnut"
+	# Built from source with cargo. ring (rustls for the downloads,
+	# russh's AES-GCM) carries assembly for these two only among
+	# the architectures the images build, and Chestnut's own
+	# builds are for x86_64 and arm64.
+	depends on BR2_x86_64 || BR2_aarch64
+	depends on BR2_TOOLCHAIN_USES_GLIBC
+	depends on BR2_PACKAGE_HOST_RUSTC_TARGET_ARCH_SUPPORTS
+	depends on BR2_INSTALL_LIBSTDCPP # the C++ core (Portable/)
+	# qemu-ios
+	depends on BR2_PACKAGE_QEMU_ARCH_SUPPORTS_TARGET
+	depends on BR2_PACKAGE_FFMPEG_ARCH_SUPPORTS
+	depends on BR2_PACKAGE_LIBGPG_ERROR_ARCH_SUPPORTS
+	depends on BR2_TOOLCHAIN_GCC_AT_LEAST_8
+	depends on BR2_TOOLCHAIN_HAS_THREADS
+	depends on BR2_USE_WCHAR
+	depends on BR2_USE_MMU
+	depends on !BR2_STATIC_LIBS
+	select BR2_PACKAGE_HOST_RUSTC
+	select BR2_PACKAGE_ALSA_LIB # cpal
+	select BR2_PACKAGE_OPENSSL # lockdown's TLS, the guest web proxy
+	select BR2_PACKAGE_QEMU_IOS
+	help
+	  Chestnut runs classic iPhone OS and iOS (1.0 to 7) for the
+	  iPod touch, iPhone and iPad in an emulator. This is its
+	  desktop app (an egui window, "lighttouch"), firmwarekit,
+	  which prepares a device from Apple's firmware, and, below,
+	  its engine and USB bridge, all built from source.
+
+	  No Apple software is part of the build. The user provides:
+
+	  - The iOS firmware (an IPSW) for each device. The app
+	    downloads it from the sources the user picks it from
+	    (ipsw.me, Apple, the Internet Archive) or takes a file
+	    the user already has.
+
+	  - For the iPod touch 1G and 2G and the original iPhone,
+	    the chip's boot ROM, which the app also downloads when
+	    such a device is prepared.
+
+	  - The guest tools: armv6.itpack, armv7.itpack and the
+	    preparation helpers (it_seal and the rest). They are
+	    armv6 iOS programs that only build on a Mac with Apple's
+	    iPhone OS SDK, so they are not built here, and the app
+	    cannot prepare a device without them; app installs,
+	    networking and fast graphics inside iOS need them too.
+	    Take the guest-tools folder from a Chestnut desktop
+	    release of the same version (usr/lib/lighttouch/
+	    guest-tools in the AppImage) and point
+	    LIGHTTOUCH_GUEST_TOOLS at it.
+
+	  Devices and settings are kept in ~/.local/share/Chestnut.
+
+	  https://github.com/blake-lucas/Chestnut
+
+if BR2_PACKAGE_CHESTNUT
+	source "$BR2_EXTERNAL_SWIFTLINUXPORTS_PATH/package/games/chestnut/qemu-ios/Config.in"
+	source "$BR2_EXTERNAL_SWIFTLINUXPORTS_PATH/package/games/chestnut/usbmuxd-qemu/Config.in"
+endif
+
+comment "chestnut needs an x86_64/aarch64 glibc toolchain w/ C++, gcc >= 8, dynamic library and Rust support"
+	depends on BR2_x86_64 || BR2_aarch64
+	depends on !BR2_TOOLCHAIN_USES_GLIBC || \
+		!BR2_PACKAGE_HOST_RUSTC_TARGET_ARCH_SUPPORTS || \
+		!BR2_INSTALL_LIBSTDCPP || !BR2_TOOLCHAIN_GCC_AT_LEAST_8 || \
+		BR2_STATIC_LIBS
