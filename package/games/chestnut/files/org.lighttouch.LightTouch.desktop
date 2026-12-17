@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Chestnut
+Comment=Run iPod touch and iPhone systems from an IPSW
+Exec=lighttouch
+Icon=org.lighttouch.LightTouch
+Terminal=false
+Categories=Game;Emulator;
+StartupNotify=true
+StartupWMClass=org.lighttouch.LightTouch
