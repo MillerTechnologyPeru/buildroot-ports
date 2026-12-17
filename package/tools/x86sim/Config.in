@@ -1,0 +1,76 @@
+config BR2_PACKAGE_X86SIM
+	bool "x86sim"
+	depends on BR2_x86_64 # the arm64 translator; arm64: arm64sim
+	depends on BR2_TOOLCHAIN_USES_GLIBC
+	depends on BR2_INSTALL_LIBSTDCPP
+	depends on BR2_TOOLCHAIN_HAS_THREADS
+	depends on BR2_TOOLCHAIN_GCC_AT_LEAST_10 # arm64jit: C++20
+	depends on BR2_USE_WCHAR
+	depends on !BR2_STATIC_LIBS
+	depends on BR2_HOST_GCC_AT_LEAST_7 # host-clang
+	depends on BR2_PACKAGE_HOST_RUSTC_TARGET_ARCH_SUPPORTS
+	depends on BR2_PACKAGE_XORG7 # darling
+	depends on BR2_PACKAGE_HAS_LIBGL # darling
+	depends on BR2_PACKAGE_HAS_LIBEGL # darling
+	select BR2_PACKAGE_HOST_RUSTC
+	select BR2_PACKAGE_X86SIM_DARLING
+	select BR2_PACKAGE_X86SIM_MTLVK
+	select BR2_PACKAGE_X86SIM_ARM64JIT
+	select BR2_PACKAGE_LIBCURL # run time: the program downloads with curl
+	select BR2_PACKAGE_LIBCURL_CURL
+	help
+	  x86Sim runs Apple's iOS, tvOS, watchOS and visionOS Simulator
+	  runtimes on x86_64 Linux: Darling (its fork) for the macOS
+	  side, libarm64jit (dynarmic) for the runtimes' arm64 code and
+	  mtlvk with metal2vulkan for Metal on Vulkan. The x86sim
+	  program is the command line, the hub (a web page) and the
+	  MCP server.
+
+	  Only the Linux side is built here, from source; no Apple
+	  software is part of the image. Run "x86sim" (the hub, with
+	  its Setup page) or "x86sim runtime fetch <build>" to download
+	  a simulator runtime from Apple's public catalogue on the
+	  device. What the device must still provide:
+
+	  - The simulator-side helpers: the Mach-O programs x86Sim
+	    commits already built, with Apple's SDK, in its host
+	    directory (simhost, simshim, simfb, metalhostd and the
+	    rest). They are not built from source, so they are not
+	    installed; without them a runtime cannot boot. Copy
+	    host/ from the matching x86Sim release or checkout into
+	    ~/.local/share/x86sim's payload.
+	  - ipsw (github.com/blacktop/ipsw) and a current 7-Zip (7z or
+	    7zz) on PATH, for the runtime download; Buildroot's p7zip
+	    (16.02) predates 7-Zip's APFS support.
+	  - A Vulkan driver with VK_EXT_external_memory_host (on AMD
+	    also read-write /dev/udmabuf). The "cpu" GPU setting needs
+	    Mesa's lavapipe (BR2_PACKAGE_MESA3D_VULKAN_DRIVER_SWRAST);
+	    X86SIM_METAL=0 falls back to software rendering.
+	  - A kernel with user and mount namespaces, overlayfs (or
+	    fuse-overlayfs) and FUSE, as Darling needs.
+	  - For iOS 26.x runtimes, x86sim-dsc-builder, x86Sim's Linux
+	    port of Apple's open-source dyld cache builder, which is
+	    not packaged here; iOS 27 runtimes do not need it.
+	  - For x86sim dev (building apps): Xcode and its SDKs, from
+	    the user's own Apple account.
+
+	  Darling's launcher, /opt/x86sim/darling/bin/darling, is
+	  installed setuid root.
+
+	  Apple's terms allow its simulators only on Apple hardware;
+	  see the project's README.
+
+	  https://github.com/x86sim/x86sim
+
+comment "x86sim needs an x86_64 glibc toolchain w/ C++, gcc >= 10, threads, wchar, dynamic library, Rust, X.org, OpenGL and EGL"
+	depends on BR2_x86_64
+	depends on !BR2_TOOLCHAIN_USES_GLIBC || !BR2_INSTALL_LIBSTDCPP || \
+		!BR2_TOOLCHAIN_HAS_THREADS || !BR2_TOOLCHAIN_GCC_AT_LEAST_10 || \
+		!BR2_USE_WCHAR || BR2_STATIC_LIBS || \
+		!BR2_PACKAGE_HOST_RUSTC_TARGET_ARCH_SUPPORTS || \
+		!BR2_PACKAGE_XORG7 || !BR2_PACKAGE_HAS_LIBGL || \
+		!BR2_PACKAGE_HAS_LIBEGL
+
+source "$BR2_EXTERNAL_SWIFTLINUXPORTS_PATH/package/tools/x86sim/x86sim-darling/Config.in"
+source "$BR2_EXTERNAL_SWIFTLINUXPORTS_PATH/package/tools/x86sim/x86sim-mtlvk/Config.in"
+source "$BR2_EXTERNAL_SWIFTLINUXPORTS_PATH/package/tools/x86sim/x86sim-arm64jit/Config.in"
