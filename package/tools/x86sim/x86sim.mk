@@ -28,7 +28,7 @@
 #
 ################################################################################
 
-X86SIM_VERSION = 1f879bc836edc9d990ee8bbaa26e8640655a7ba2
+X86SIM_VERSION = fbbcafdfb34eb3a899e56f26e0f2039524281429
 X86SIM_SITE = $(call github,x86sim,x86sim,$(X86SIM_VERSION))
 X86SIM_LICENSE = GPL-3.0+, MIT (tools/dev)
 X86SIM_LICENSE_FILES = LICENSE NOTICE tools/dev/LICENSE
