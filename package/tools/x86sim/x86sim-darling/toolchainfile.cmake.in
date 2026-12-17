@@ -1,0 +1,25 @@
+# Darling's CMake toolchain under Buildroot: Buildroot's own toolchain file
+# (the sysroot, the search paths, pkg-config), with Buildroot's host Clang
+# as the compiler, aimed at the target and at Buildroot's GCC for its crt
+# files and libstdc++. Darling compiles both its Linux and its Mach-O code
+# with this one Clang; its Mach-O code passes a Darwin -target of its own,
+# which comes after the one CMake adds here and so wins.
+set(CMAKE_C_COMPILER @HOST_DIR@/bin/clang)
+set(CMAKE_CXX_COMPILER @HOST_DIR@/bin/clang++)
+set(CMAKE_C_COMPILER_TARGET @GNU_TARGET_NAME@)
+set(CMAKE_CXX_COMPILER_TARGET @GNU_TARGET_NAME@)
+set(CMAKE_ASM_COMPILER_TARGET @GNU_TARGET_NAME@)
+set(CMAKE_C_COMPILER_EXTERNAL_TOOLCHAIN @HOST_DIR@)
+set(CMAKE_CXX_COMPILER_EXTERNAL_TOOLCHAIN @HOST_DIR@)
+
+# Buildroot's TARGET_CFLAGS and TARGET_LDFLAGS are left out: Darling's
+# Mach-O compiles and its ld64 links get these flags too, and they are GCC
+# and GNU ld flags (_FORTIFY_SOURCE, -Wl,... options) meant for the Linux
+# target.
+set(CMAKE_C_FLAGS "" CACHE STRING "")
+set(CMAKE_CXX_FLAGS "" CACHE STRING "")
+set(CMAKE_EXE_LINKER_FLAGS "" CACHE STRING "")
+set(CMAKE_SHARED_LINKER_FLAGS "" CACHE STRING "")
+set(CMAKE_MODULE_LINKER_FLAGS "" CACHE STRING "")
+
+include(@HOST_DIR@/share/buildroot/toolchainfile.cmake)
