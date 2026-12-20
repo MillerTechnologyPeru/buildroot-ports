@@ -20,8 +20,11 @@ SWIFT_SCENE_LIBRARIES = \
 	SceneRealityPhysics SceneRealityText RealityKit
 
 # RealityKit's generated text (SceneRealityText) imports FreeTypeSwift, whose
-# C module includes FreeType's headers from their own directory.
+# C module includes FreeType's headers from their own directory. Where Cacao
+# is already built, its Silica modules are found too, and they include
+# Cairo's headers the same way.
 SWIFT_SCENE_SWIFT_FLAGS = \
+	-Xcc -I$(STAGING_DIR)/usr/include/cairo \
 	-Xcc -I$(STAGING_DIR)/usr/include/freetype2
 
 SWIFT_SCENE_CONF_OPTS = \
