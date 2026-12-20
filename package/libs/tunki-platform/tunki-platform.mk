@@ -5,22 +5,26 @@
 ################################################################################
 
 # Upstream has no releases; this is main.
-TUNKI_PLATFORM_VERSION = 92b9ae1c95f0b1ef529348a7ed28f61db42058f2
+TUNKI_PLATFORM_VERSION = d2023e634ea54babc2246f31e31df8531cd449d2
 TUNKI_PLATFORM_SITE = $(call github,TunkiOS,Platform,$(TUNKI_PLATFORM_VERSION))
 TUNKI_PLATFORM_LICENSE = MIT
 TUNKI_PLATFORM_LICENSE_FILES = LICENSE
-TUNKI_PLATFORM_DEPENDENCIES = host-pkgconf sdl3 swift-foundation swift-bluetooth
+TUNKI_PLATFORM_DEPENDENCIES = \
+	host-pkgconf sdl3 swift-foundation swift-bluetooth swift-dbus swift-sqlite
 TUNKI_PLATFORM_INSTALL_STAGING = YES
 
-# The Linux platform library is a SwiftPM build that downloads its packages,
-# so the POSIX one is what installs as libTunkiPlatform.so.
+# The Linux platform library, libTunkiPlatform.so, is built by CMake against
+# the installed Swift packages: SwiftPM would download its own.
+TUNKI_PLATFORM_SWIFT_LIBDIR = $(STAGING_DIR)/usr/lib/swift/$(SWIFT_LIB_SUBDIR)
 TUNKI_PLATFORM_CONF_OPTS = \
-	-DTKP_PLATFORM=POSIX \
+	-DTKP_PLATFORM=Linux \
+	-DTKP_SYSTEM_PACKAGES=ON \
 	-DTKP_BUILD_SDL=ON \
 	-DTKP_BUILD_SWIFT=ON \
 	-DTKP_BUILD_TESTS=OFF \
-	-DBluetooth_LIBRARY=$(STAGING_DIR)/usr/lib/swift/$(SWIFT_LIB_SUBDIR)/libBluetooth.so \
-	-DBluetooth_MODULE_DIR=$(STAGING_DIR)/usr/lib/swift/$(SWIFT_LIB_SUBDIR)/$(SWIFT_TARGET_ARCH)
+	$(foreach module,Bluetooth DBus SQLite,\
+		-D$(module)_LIBRARY=$(TUNKI_PLATFORM_SWIFT_LIBDIR)/lib$(module).so \
+		-D$(module)_MODULE_DIR=$(TUNKI_PLATFORM_SWIFT_LIBDIR)/$(SWIFT_TARGET_ARCH))
 
 # The project has no install rule for its Swift module.
 define TUNKI_PLATFORM_INSTALL_SWIFT_MODULE
