@@ -50,7 +50,7 @@ define CORE_APPS_BUILD_CALCULATOR
 		--manifest $(@D)/Manifests/Calculator/App.swift \
 		--target $(CORE_APPS_GUEST_TARGET) \
 		--dependency AppRuntime=$(APP_RUNTIME_DIR) \
-		--plugin-path $(SWIFT_HOST_PLUGIN_DIR) \
+		--plugin-path $(APP_RUNTIME_PLUGIN_DIR) \
 		--output $(@D)/buildroot-guest
 endef
 CORE_APPS_POST_BUILD_HOOKS += CORE_APPS_BUILD_CALCULATOR
