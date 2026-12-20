@@ -8,7 +8,7 @@
 # inside the compiler, so this is a host package: it is built for the build
 # machine, from the same source as the cacao package. Keep the version in
 # step with cacao's.
-CACAO_MACROS_VERSION = 0126fe26372a65889888711056b0f0558556ccb1
+CACAO_MACROS_VERSION = 9008c20222830d72f16a99cebd60a5d0fd606592
 CACAO_MACROS_SITE = $(call github,PureSwift,Cacao,$(CACAO_MACROS_VERSION))
 CACAO_MACROS_SOURCE = cacao-$(CACAO_MACROS_VERSION).tar.gz
 CACAO_MACROS_DL_SUBDIR = cacao
