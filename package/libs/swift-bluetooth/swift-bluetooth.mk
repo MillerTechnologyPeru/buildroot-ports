@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream's releases predate its Swift-library CMake build; this is master.
-SWIFT_BLUETOOTH_VERSION = f17883cf6ee440fd1be69a170ba23325808fcd96
+SWIFT_BLUETOOTH_VERSION = 2fdcfacb71e24e7b7e4224c5315b4ecd399884fb
 SWIFT_BLUETOOTH_SITE = $(call github,PureSwift,Bluetooth,$(SWIFT_BLUETOOTH_VERSION))
 SWIFT_BLUETOOTH_LICENSE = MIT
 SWIFT_BLUETOOTH_LICENSE_FILES = LICENSE
