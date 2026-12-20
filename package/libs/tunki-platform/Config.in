@@ -1,0 +1,20 @@
+config BR2_PACKAGE_TUNKI_PLATFORM
+	bool "tunki-platform"
+	depends on BR2_PACKAGE_SWIFT
+	depends on BR2_TOOLCHAIN_HAS_THREADS
+	depends on !BR2_STATIC_LIBS
+	select BR2_PACKAGE_SDL3
+	select BR2_PACKAGE_SWIFT_BLUETOOTH
+	select BR2_PACKAGE_SWIFT_FOUNDATION
+	help
+	  Tunki OS's platform abstraction layer: windows, input, timers,
+	  the clipboard and displays behind one C interface. Installs the
+	  headers and loader, the POSIX platform library
+	  (libTunkiPlatform.so), the SDL3 one, and the TunkiPlatform Swift
+	  module. The Linux platform library is built only by SwiftPM and
+	  isn't included.
+
+	  https://github.com/TunkiOS/Platform
+
+comment "tunki-platform needs the Swift runtime (the buildroot-swift external)"
+	depends on !BR2_PACKAGE_SWIFT
