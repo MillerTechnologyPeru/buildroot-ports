@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream's releases predate its CMake build; this is main.
-SWIFT_SOCKET_VERSION = 316d61c9bd69bb70476878cc12eb87102dfd99e0
+SWIFT_SOCKET_VERSION = c8277623fe513b320bb53b22c113bff114c78258
 SWIFT_SOCKET_SITE = $(call github,PureSwift,Socket,$(SWIFT_SOCKET_VERSION))
 SWIFT_SOCKET_LICENSE = MIT
 SWIFT_SOCKET_LICENSE_FILES = LICENSE
