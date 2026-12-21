@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream has no releases; this is master.
-SWIFT_GRAPHITE_VERSION = 668c208e2a46a8159fb6b4fc9133a13a3b5e78b7
+SWIFT_GRAPHITE_VERSION = c37e7a4b1487667e8946e5b918dde5e6aa08104b
 SWIFT_GRAPHITE_SITE = $(call github,PureSwift,Graphite,$(SWIFT_GRAPHITE_VERSION))
 SWIFT_GRAPHITE_LICENSE = MIT
 SWIFT_GRAPHITE_LICENSE_FILES = LICENSE
