@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream has no releases; this is main.
-TUNKI_PLATFORM_VERSION = d2023e634ea54babc2246f31e31df8531cd449d2
+TUNKI_PLATFORM_VERSION = 234338bf488a7313b3ebf2a8b4ec34fdbf7b0af9
 TUNKI_PLATFORM_SITE = $(call github,TunkiOS,Platform,$(TUNKI_PLATFORM_VERSION))
 TUNKI_PLATFORM_LICENSE = MIT
 TUNKI_PLATFORM_LICENSE_FILES = LICENSE
