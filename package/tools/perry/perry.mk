@@ -6,7 +6,7 @@
 
 # Perry builds against the system image's Swift libraries (PERRY_SYSTEM_PACKAGES).
 # perry-swift-runtime supplies the Darwin libraries for this same commit.
-PERRY_VERSION = 41235e75b5b24c1ba7f559b17a1c55d52db1a95b
+PERRY_VERSION = 00b147e084984964e044814fcea65eaaddfc490e
 PERRY_SITE = $(call github,MillerTechnologyPeru,Perry,$(PERRY_VERSION))
 PERRY_LICENSE = MIT
 PERRY_LICENSE_FILES = LICENSE
