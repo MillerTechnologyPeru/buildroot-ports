@@ -15,6 +15,12 @@ CORE_APPS_DEPENDENCIES = cacao swift-dbus swift-fontconfig swift-hardware
 # them, so nothing is installed for the compiler.
 CORE_APPS_INSTALL_STAGING = YES
 
+# SettingsCore imports HardwareKit, whose module refers to the C volumes
+# module swift-hardware stages in the resource directory, beside the Swift
+# modules, where the compiler does not look for a module map.
+CORE_APPS_SWIFT_FLAGS = \
+	-Xcc -I$(STAGING_DIR)/usr/lib/swift/$(SWIFT_LIB_SUBDIR)/$(SWIFT_TARGET_ARCH)/CHardwareVolumes
+
 # Calculator is a guest (below), not one of the programs.
 CORE_APPS_CONF_OPTS = \
 	-DCOREAPPS_BUILD_CALCULATOR=OFF \
