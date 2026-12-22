@@ -22,7 +22,7 @@ PERRY_DEPENDENCIES = \
 PERRY_DEPENDENCIES += \
 	swift-http-types swift-socket swift-dbus swift-hardware swift-sdl \
 	swift-fontconfig swift-cairo silica swift-graphite cacao swift-webkit \
-	swift-coremodel swift-coremodel-sqlite swift-scene
+	swift-coremodel swift-coremodel-sqlite swift-scene swift-text
 
 # Security's provider, over swift-crypto and swift-certificates, whose
 # BoringSSL builds for little-endian machines only.
