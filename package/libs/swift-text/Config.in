@@ -1,0 +1,20 @@
+config BR2_PACKAGE_SWIFT_TEXT
+	bool "swift-text"
+	depends on BR2_PACKAGE_SWIFT
+	depends on BR2_INSTALL_LIBSTDCPP # swift-harfbuzz
+	depends on BR2_TOOLCHAIN_HAS_SYNC_4 # swift-harfbuzz
+	select BR2_PACKAGE_SWIFT_FOUNDATION
+	select BR2_PACKAGE_SWIFT_BINARY_PARSING
+	select BR2_PACKAGE_SWIFT_HARFBUZZ
+	select BR2_PACKAGE_SWIFT_FREETYPE
+	select BR2_PACKAGE_SWIFT_FONTCONFIG
+	help
+	  Text layout in Swift: shaping with HarfBuzz, FreeType faces and
+	  FontConfig lookup (SwiftText), and a pure Swift reader of the
+	  tables, character map and outlines in TrueType and OpenType
+	  files (SwiftTextFont).
+
+	  https://github.com/PureSwift/swift-text
+
+comment "swift-text needs the Swift runtime (the buildroot-swift external)"
+	depends on !BR2_PACKAGE_SWIFT
