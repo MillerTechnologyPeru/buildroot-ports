@@ -56,6 +56,7 @@ config BR2_PACKAGE_PERRY
 	select BR2_PACKAGE_SWIFT_COREMODEL
 	select BR2_PACKAGE_SWIFT_COREMODEL_SQLITE
 	select BR2_PACKAGE_SWIFT_SCENE
+	select BR2_PACKAGE_SWIFT_TEXT
 	select BR2_PACKAGE_SWIFT_CRYPTO if BR2_ENDIAN = "LITTLE" # Security
 	select BR2_PACKAGE_SWIFT_CERTIFICATES if BR2_ENDIAN = "LITTLE" # Security
 	# Metal's provider, on Vulkan, on 64-bit, where Rust builds it
