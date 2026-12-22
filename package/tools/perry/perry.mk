@@ -239,6 +239,7 @@ PERRY_SWIFTPM = \
 		-Xcc -I$(PERRY_PREFIX)/usr/include \
 		-Xcc -I$(STAGING_DIR)/usr/include/cairo \
 		-Xcc -I$(STAGING_DIR)/usr/include/freetype2 \
+		-Xcc -I$(STAGING_DIR)/usr/include/harfbuzz \
 		-Xcc -I$(STAGING_DIR)/usr/lib/swift/$(SWIFT_LIB_SUBDIR)/$(SWIFT_TARGET_ARCH)/CHardwareVolumes \
 		-Xlinker -L$(PERRY_PREFIX)/usr/lib
 
