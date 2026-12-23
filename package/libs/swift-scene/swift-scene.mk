@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream has no releases; this is master.
-SWIFT_SCENE_VERSION = 94d17fc5b5b4e257a9f83620435bfaaf39911877
+SWIFT_SCENE_VERSION = 876b926d03bacb7bb450b361a608994c156d3949
 SWIFT_SCENE_SITE = $(call github,PureSwift,swift-scene,$(SWIFT_SCENE_VERSION))
 SWIFT_SCENE_LICENSE = MIT, BSD-3-Clause (Quesa-derived parts)
 SWIFT_SCENE_LICENSE_FILES = LICENSE LICENSE-Quesa
