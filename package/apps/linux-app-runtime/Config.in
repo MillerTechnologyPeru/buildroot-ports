@@ -5,6 +5,9 @@ config BR2_PACKAGE_LINUX_APP_RUNTIME
 	depends on !BR2_STATIC_LIBS # cacao
 	depends on BR2_TOOLCHAIN_HAS_THREADS # cacao
 	depends on BR2_PACKAGE_WAYLAND # cacao
+	# swift-crypto: BoringSSL has no 32-bit big-endian build, so it
+	# does not compile on 32-bit PowerPC.
+	depends on BR2_ENDIAN = "LITTLE"
 	select BR2_PACKAGE_APP_RUNTIME
 	select BR2_PACKAGE_CACAO
 	select BR2_PACKAGE_SWIFT_WEBKIT
