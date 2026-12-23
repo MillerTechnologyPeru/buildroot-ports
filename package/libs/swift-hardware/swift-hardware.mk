@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream has no releases; this is master.
-SWIFT_HARDWARE_VERSION = 88aa9a3eeabdb4e81d5fd93f8bb64ce7e2fa40ec
+SWIFT_HARDWARE_VERSION = 14224805d35287eea686ea758210db13ff686d99
 SWIFT_HARDWARE_SITE = $(call github,PureSwift,swift-hardware,$(SWIFT_HARDWARE_VERSION))
 SWIFT_HARDWARE_LICENSE = MIT
 SWIFT_HARDWARE_LICENSE_FILES = LICENSE
