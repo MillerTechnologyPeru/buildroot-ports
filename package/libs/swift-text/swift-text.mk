@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream's releases predate its CMake build; this is master.
-SWIFT_TEXT_VERSION = 89e89b6d07d2b2876ecc3eb6027b4ccc17788e9e
+SWIFT_TEXT_VERSION = e80067f9fa5f9928c2b37ed63b402bfc78bbca20
 SWIFT_TEXT_SITE = $(call github,PureSwift,swift-text,$(SWIFT_TEXT_VERSION))
 SWIFT_TEXT_LICENSE = MIT, Unicode-3.0
 SWIFT_TEXT_LICENSE_FILES = LICENSE LICENSE-Unicode.txt
