@@ -26,7 +26,10 @@ WLMAKER_CONF_OPTS = \
 	-Dconfig_OPTIM=ON \
 	-DCMAKE_DISABLE_FIND_PACKAGE_Doxygen=TRUE
 
-ifeq ($(BR2_PACKAGE_XWAYLAND),y)
+# wlmaker builds its X11 support whenever it finds Xwayland, and that support
+# calls wlroots' Xwayland API, so it waits for Xwayland only when wlroots has
+# it (which selects xwayland).
+ifeq ($(BR2_PACKAGE_WLROOTS_XWAYLAND),y)
 WLMAKER_DEPENDENCIES += xwayland
 endif
 
