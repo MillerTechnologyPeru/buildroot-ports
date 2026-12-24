@@ -8,9 +8,6 @@ config BR2_PACKAGE_WLMAKER
 	depends on BR2_PACKAGE_HAS_UDEV # wlroots
 	depends on BR2_USE_MMU # fork()
 	select BR2_PACKAGE_WLROOTS
-	# wlmaker builds its X11 support whenever it finds Xwayland, and
-	# that support calls wlroots' Xwayland API.
-	select BR2_PACKAGE_WLROOTS_XWAYLAND if BR2_PACKAGE_XWAYLAND
 	select BR2_PACKAGE_CAIRO
 	select BR2_PACKAGE_CAIRO_PNG # dock and theme icons
 	select BR2_PACKAGE_LIBXKBCOMMON
