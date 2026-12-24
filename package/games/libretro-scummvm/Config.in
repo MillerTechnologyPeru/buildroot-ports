@@ -1,6 +1,7 @@
 config BR2_PACKAGE_LIBRETRO_SCUMMVM
 	bool "libretro-scummvm"
 	depends on BR2_PACKAGE_RETROARCH
+	depends on BR2_ARCH_IS_64
 	help
 	  ScummVM libretro core: point-and-click adventure engines
 	  (SCUMM, AGI, SCI, and the rest of ScummVM's engine
@@ -8,3 +9,6 @@ config BR2_PACKAGE_LIBRETRO_SCUMMVM
 	  file containing the game id.
 
 	  https://github.com/libretro/scummvm
+
+comment "libretro-scummvm needs a 64-bit target"
+	depends on BR2_PACKAGE_RETROARCH && !BR2_ARCH_IS_64
