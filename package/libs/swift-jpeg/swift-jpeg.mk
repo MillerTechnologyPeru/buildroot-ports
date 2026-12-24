@@ -5,7 +5,7 @@
 ################################################################################
 
 # Upstream's releases predate its Swift-library CMake build; this is master.
-SWIFT_JPEG_VERSION = 1f8b7cc338bde3ce7587d13831dab8cae364dc6c
+SWIFT_JPEG_VERSION = bafe19947c1cbedfdac5fabc6b75b202fd561110
 SWIFT_JPEG_SITE = $(call github,PureSwift,swift-jpeg,$(SWIFT_JPEG_VERSION))
 SWIFT_JPEG_LICENSE = MIT
 SWIFT_JPEG_LICENSE_FILES = LICENSE
