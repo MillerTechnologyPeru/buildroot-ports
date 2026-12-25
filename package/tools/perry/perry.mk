@@ -8,6 +8,19 @@
 # perry-swift-runtime supplies the Darwin libraries for this same commit.
 PERRY_VERSION = 65b8a7e5773819882b71ff7387977d62d2e9bb77
 PERRY_SITE = $(call github,MillerTechnologyPeru,Perry,$(PERRY_VERSION))
+# Perry's Darwin submodule, which the source archive leaves out, at the commit
+# PERRY_VERSION records for it.
+PERRY_FRAMEWORKS_VERSION = c5fc05db3f401afb0bfeb484ba49a0b06604c547
+PERRY_FRAMEWORKS_SOURCE = frameworks-$(PERRY_FRAMEWORKS_VERSION).tar.gz
+PERRY_EXTRA_DOWNLOADS = https://github.com/TunkiOS/frameworks/archive/$(PERRY_FRAMEWORKS_VERSION)/$(PERRY_FRAMEWORKS_SOURCE)
+
+define PERRY_EXTRACT_FRAMEWORKS
+	mkdir -p $(@D)/Darwin
+	$(TAR) --strip-components=1 -C $(@D)/Darwin \
+		-xzf $(PERRY_DL_DIR)/$(PERRY_FRAMEWORKS_SOURCE)
+endef
+PERRY_POST_EXTRACT_HOOKS += PERRY_EXTRACT_FRAMEWORKS
+
 PERRY_LICENSE = MIT
 PERRY_LICENSE_FILES = LICENSE
 PERRY_DEPENDENCIES = \
